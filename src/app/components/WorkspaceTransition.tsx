@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from 'react';
-import { WorkspaceLoading, type VisualWorkspace } from './WorkspaceLoading';
+import { WorkspaceLoading } from './WorkspaceLoading';
 
 /**
  * Suspense displays the loader only while a workspace's lazy module is pending.
@@ -8,6 +8,6 @@ import { WorkspaceLoading, type VisualWorkspace } from './WorkspaceLoading';
  */
 export function WorkspaceTransition({
   workspace, children,
-}: { workspace: VisualWorkspace; children: ReactNode }) {
+}: { workspace: 'CPU Studio' | 'Logic Sim' | 'Flowchart Builder' | 'Binary Lab' | 'Traffic Storm' | 'SQL Playground'; children: ReactNode }) {
   return <Suspense fallback={<WorkspaceLoading workspace={workspace} />}>{children}</Suspense>;
 }
