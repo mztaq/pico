@@ -3,6 +3,7 @@ import { ArrowLeft, Check, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Sh
 import { loadSettings } from '../storage/settings';
 import { cssVariables, getTheme } from '../app/themes';
 import { WorkspaceFluidBackground } from '../app/components/WorkspaceFluidBackground';
+import { HighlightedCode } from '../app/components/HighlightedCode';
 import { ALGORITHM_INFO, createAlgorithmFrames, createRandomValues, type AlgorithmId } from './sorting';
 import './algorithm-visualizer.css';
 
@@ -78,7 +79,7 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
         {frame.variables.length > 0 && <div className="algorithm-variables" aria-label="Current variable values">{frame.variables.map(variable => <code key={variable}>{variable}</code>)}</div>}
         <div className="algorithm-controls"><div className="algorithm-step-buttons"><button type="button" aria-label="Previous step" disabled={step === 0} onClick={() => advance(-1)}><ChevronLeft size={18}/></button><button type="button" className="algorithm-play" onClick={() => done ? reset() : setPlaying(value => !value)}>{playing ? <Pause size={16} fill="currentColor"/> : <Play size={16} fill="currentColor"/>}{playing ? 'Pause' : done ? 'Run again' : step ? 'Resume' : 'Play'}</button><button type="button" aria-label="Next step" disabled={done} onClick={() => advance(1)}><ChevronRight size={18}/></button></div><label className="algorithm-speed">Speed <input aria-label="Animation speed" type="range" min="1" max="5" value={speed} onChange={event => setSpeed(Number(event.target.value))}/><span>{['Slow','', 'Normal','','Fast'][speed - 1]}</span></label></div>
       </section>
-      <section className="algorithm-explainer"><div className="algorithm-explainer-copy"><span className="algorithm-eyebrow">HOW IT WORKS</span><h2>{ALGORITHM_INFO[algorithm].name}</h2><p>{ALGORITHM_INFO[algorithm].description}</p><pre className="algorithm-code"><code>{ALGORITHM_INFO[algorithm].python}</code></pre></div><div className="algorithm-complexity"><span>Complexity</span><strong>{ALGORITHM_INFO[algorithm].complexity}</strong></div></section>
+      <section className="algorithm-explainer"><div className="algorithm-explainer-copy"><span className="algorithm-eyebrow">HOW IT WORKS</span><h2>{ALGORITHM_INFO[algorithm].name}</h2><p>{ALGORITHM_INFO[algorithm].description}</p><pre className="algorithm-code" aria-label={`${ALGORITHM_INFO[algorithm].name} Python example`}><HighlightedCode language="python" code={ALGORITHM_INFO[algorithm].python}/></pre></div><div className="algorithm-complexity"><span>Complexity</span><strong>{ALGORITHM_INFO[algorithm].complexity}</strong></div></section>
     </div>
     </main>
   </div>;
