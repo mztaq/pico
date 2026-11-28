@@ -7,7 +7,7 @@ import { ALGORITHM_INFO, createAlgorithmFrames, createRandomValues, type Algorit
 import './algorithm-visualizer.css';
 
 export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
-  const theme = getTheme(loadSettings().theme);
+  const [theme, setTheme] = useState(() => getTheme(loadSettings().theme));
   const [algorithm, setAlgorithm] = useState<AlgorithmId>('bubble');
   const [values, setValues] = useState(() => createRandomValues());
   const [target, setTarget] = useState(50);
@@ -18,6 +18,15 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
   const frame = frames[Math.min(step, frames.length - 1)]!;
   const done = step === frames.length - 1;
 
+  useEffect(() => {
+    const syncTheme = () => setTheme(getTheme(loadSettings().theme));
+    window.addEventListener('pico:settings-saved', syncTheme);
+    window.addEventListener('storage', syncTheme);
+    return () => {
+      window.removeEventListener('pico:settings-saved', syncTheme);
+      window.removeEventListener('storage', syncTheme);
+    };
+  }, []);
   useEffect(() => { setStep(0); setPlaying(false); }, [algorithm, values]);
   useEffect(() => {
     const pauseWhenHidden = () => { if (document.hidden) setPlaying(false); };

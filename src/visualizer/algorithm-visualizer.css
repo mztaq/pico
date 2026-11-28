@@ -13,6 +13,7 @@
 .algorithm-card { overflow: hidden; }
 .algorithm-app.workspace-fluid-surface:has(> .pico-workspace-fluid[data-fluid-ready]) .algorithm-card,
 .algorithm-app.workspace-fluid-surface:has(> .pico-workspace-fluid[data-fluid-ready]) .algorithm-explainer { background: var(--workspace-fluid-panel); }
+.algorithm-app.workspace-fluid-surface:has(> .pico-workspace-fluid[data-fluid-ready]) { background: transparent !important; }
 .algorithm-app.workspace-fluid-surface:has(> .pico-workspace-fluid[data-fluid-ready]) .algorithm-chart { background: var(--workspace-fluid-canvas); }
 .algorithm-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding: 18px 20px; border-bottom: 1px solid var(--border); }
 .algorithm-select-label { display: grid; gap: 7px; color: var(--muted); font-size: 11px; font-weight: 700; }
