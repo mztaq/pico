@@ -69,13 +69,13 @@ function PicoTeam() {
     },
     {
       name: 'Maro Ikede',
-      description: 'I work with Hamza and Mithunan to develop new ideas and suggest improvements to Pico’s features.',
+      description: 'Alongside Hamza and Mithunan, I focus on what students need from Pico and propose concepts for future workspaces.',
       founder: false,
       roles: ['Concept Developer'],
     },
     {
       name: 'Omar Fakhreldin',
-      description: 'I help plan content ideas for Pico’s TikTok and Instagram accounts.',
+      description: 'I help plan what Pico shares on TikTok and Instagram, from video ideas to upcoming posts.',
       founder: false,
       media: true,
       roles: ['Media Planning Assistant'],
