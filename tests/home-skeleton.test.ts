@@ -32,22 +32,9 @@ describe('Pico workspace-selector home skeleton',()=>{
     }
     const markup=renderToStaticMarkup(createElement(HomeLoading));
     expect(markup).toContain('pico-load-home-learning');
-    expect(markup).toContain('pico-load-home-tech');
+    expect(new JSDOM(markup).window.document.querySelector('.pico-load-home-hero .pico-load-home-tech')).not.toBeNull();
     expect(boot).toContain('pico-initial-home-learning');
-    expect(boot).toContain('pico-initial-home-tech');
-  });
-  it('matches the side carousel layout on both loading screens',()=>{
-    const markup=renderToStaticMarkup(createElement(HomeLoading));
-    const react=new JSDOM(markup).window.document;
-    const html=new JSDOM(read('index.html')).window.document;
-    for(const [doc,prefix] of [[react,'pico-load-home'],[html,'pico-initial-home']] as const){
-      const layout=doc.querySelector('.'+prefix+'-workspaces')!;
-      expect(layout.children).toHaveLength(3);
-      expect(layout.firstElementChild?.classList.contains(prefix+'-tech-rail--left')).toBe(true);
-      expect(layout.lastElementChild?.classList.contains(prefix+'-tech-rail--right')).toBe(true);
-      expect(layout.querySelectorAll('.'+prefix+'-tech-logo')).toHaveLength(11);
-      expect(doc.querySelector('.'+prefix+'-hero .'+prefix+'-tech')).not.toBeNull();
-    }
+    expect(new JSDOM(boot).window.document.querySelector('.pico-initial-home-hero .pico-initial-home-tech')).not.toBeNull();
   });
   it('matches the Code, Visual Labs and Data Lab card counts',()=>{
     const html=renderToStaticMarkup(createElement(HomeLoading));

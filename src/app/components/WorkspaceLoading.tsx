@@ -293,18 +293,10 @@ export function HomeLoading() {
           <Placeholder className="pico-load-home-learning" />
           <Placeholder className="pico-load-home-tech" />
         </div>
-        <div className="pico-load-home-workspaces">
-        <div className="pico-load-home-tech-rail pico-load-home-tech-rail--left">
-          {Array.from({ length: 6 }, (_, index) => <Placeholder className="pico-load-home-tech-logo" key={index} />)}
-        </div>
         <div className="pico-load-home-groups">
           <HomeSectionSkeleton kind="code" count={2} />
           <HomeSectionSkeleton kind="visual" count={5} />
           <HomeSectionSkeleton kind="data" count={2} />
-        </div>
-        <div className="pico-load-home-tech-rail pico-load-home-tech-rail--right">
-          {Array.from({ length: 5 }, (_, index) => <Placeholder className="pico-load-home-tech-logo" key={index} />)}
-        </div>
         </div>
         <div className="pico-load-home-footer"><Placeholder className="pico-load-home-footer-item" /><Placeholder className="pico-load-home-footer-item" /><Placeholder className="pico-load-home-footer-item" /></div>
       </div>

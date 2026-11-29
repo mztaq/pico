@@ -131,8 +131,6 @@ export function HomeScreen({ onChoose }: { onChoose: (language: PicoWorkspace) =
         }}><BookOpen size={17} aria-hidden="true" /> New to a topic? Learn and practise first <span aria-hidden="true">→</span></a>
         <HomeTechnologyCycle />
       </div>
-      <div className="home-workspace-layout">
-      <HomeTechnologyCycle side="left" />
       <div className="compiler-choices">
         <HomeGroup label="Code" detail="Write, run and debug programs">
           <WorkspaceChoice icon={<Terminal size={18} />} previewInterval={350} title="Pseudocode Compiler" description="Run and debug Cambridge-style pseudocode." onClick={() => onChoose('pseudocode')}>
@@ -218,8 +216,6 @@ export function HomeScreen({ onChoose }: { onChoose: (language: PicoWorkspace) =
             {step => <pre className="compiler-choice-preview home-code-live home-sql-preview" aria-hidden="true"><code className="highlighted-code"><span className="syntax-keyword">SELECT</span>{' '}<span className="syntax-variable">name</span><span className="syntax-punctuation">,</span>{' '}<span className="syntax-variable">score</span>{'\n'}<span className="syntax-keyword">FROM</span>{' '}<span className="syntax-variable">students</span>{'\n'}<span className="syntax-keyword">WHERE</span>{' '}<span className="syntax-variable">score</span>{' '}<span className="syntax-operator">&gt;</span>{' '}<span className="syntax-number">80</span><span className="syntax-punctuation">;</span></code><span className="home-preview-output" data-running={step % 3 === 1}>{step % 3 === 1 ? 'Running…' : '2 rows returned'}</span></pre>}
           </WorkspaceChoice>
         </HomeGroup>
-      </div>
-      <HomeTechnologyCycle side="right" />
       </div>
       <div className="home-footer-links">
         <SiteInfoLinks />
