@@ -57,7 +57,7 @@ it('opens Pico Team above the preserved home and keeps founder/concept content',
     'I bring new ideas for Pico and share practical ways to make it better, reach more people, and grow into a product used around the world.',
     'I work with Hamza to explore new ideas and suggest improvements to Pico’s features and user experience, helping it grow worldwide.',
     'Alongside Hamza and Mithunan, I focus on what students need from Pico and propose concepts for future workspaces.',
-    'I help come up with ideas for Pico’s TikTok videos and Instagram posts.',
+    'I help come up with content ideas for Pico’s TikTok and Instagram accounts and work with the team to plan what we post next.',
   ]);
   expect(cards.map(card => [...card.querySelectorAll('.author-roles li')].map(role => role.textContent))).toEqual([
     ['Head of Deployment', 'Backend Dev', 'Media Manager'],

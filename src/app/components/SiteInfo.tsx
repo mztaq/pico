@@ -75,7 +75,7 @@ function PicoTeam() {
     },
     {
       name: 'Omar Fakhreldin',
-      description: 'I help come up with ideas for Pico’s TikTok videos and Instagram posts.',
+      description: 'I help come up with content ideas for Pico’s TikTok and Instagram accounts and work with the team to plan what we post next.',
       founder: false,
       media: true,
       roles: ['Media Planning Assistant'],
