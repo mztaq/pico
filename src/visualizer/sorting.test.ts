@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createAlgorithmFrames, createSortFrames, createVisualizationFrames, ARRAY_SIZES, playbackForSize, type SortAlgorithm } from './sorting';
+import { ALGORITHM_INFO, createAlgorithmFrames, createSortFrames, createVisualizationFrames, ARRAY_SIZES, playbackForSize, type SortAlgorithm } from './sorting';
 
 describe('animated sorting identities', () => {
   const input = [73, 12, 44, 12, 99, 22];
@@ -74,5 +74,24 @@ describe('automatic playback', () => {
     expect(playbackForSize(8, 44).batch).toBe(1);
     expect(playbackForSize(256, 257).batch).toBeLessThanOrEqual(2);
     expect(playbackForSize(256, 20).batch).toBe(1);
+  });
+});
+
+describe('Python execution highlighting', () => {
+  it('maps each operation to existing source lines for all nine algorithms', () => {
+    for (const algorithm of Object.keys(ALGORITHM_INFO) as (keyof typeof ALGORITHM_INFO)[]) {
+      const lines = ALGORITHM_INFO[algorithm].python.split('\n');
+      const frames = createVisualizationFrames([80, 20, 50, 10], algorithm, 50);
+      expect(frames.some(frame => (frame.codeLines?.length ?? 0) > 0)).toBe(true);
+      for (const frame of frames) {
+        expect((frame.codeLines ?? []).every(line => line >= 0 && line < lines.length)).toBe(true);
+      }
+    }
+  });
+  it('highlights bubble comparison and the atomic swap statement group', () => {
+    const frames = createVisualizationFrames([80, 20], 'bubble');
+    expect(frames[1]?.codeLines).toEqual([3]);
+    expect(frames[2]?.codeLines).toEqual([4, 5, 6, 7]);
+    expect(frames.at(-1)?.codeLines).toEqual([]);
   });
 });

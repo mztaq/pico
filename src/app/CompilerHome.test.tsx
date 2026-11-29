@@ -310,7 +310,9 @@ it('opens the Algorithm Visualizer without redundant header labels',async()=>{
  await click(choice);
  expect(window.location.pathname).toBe('/app/algorithm');
  expect(document.title).toBe('Pico | Algorithm Visualizer');
- expect(container.querySelector('.algorithm-heading h1')?.textContent).toBe('Algorithm Visualizer');
+ expect(container.querySelector('.algorithm-heading')).toBeNull();
+ expect(container.querySelector('.algorithm-toolbar .algorithm-play')).not.toBeNull();
+ expect(container.querySelector('.algorithm-step-message')).toBeNull();
  expect(container.querySelector('.algorithm-app .pico-appbar-sep')).toBeNull();
  expect(container.querySelector('.algorithm-app .pico-appbar-tool')).toBeNull();
  expect(container.querySelector('.algorithm-eyebrow')).toBeNull();
@@ -323,6 +325,13 @@ it('opens the Algorithm Visualizer without redundant header labels',async()=>{
  expect([...size.options].slice(-2).map(option => option.value)).toEqual(['128', '256']);
  await click(container.querySelector<HTMLElement>('[aria-label="Next step"]')!);
  expect(container.querySelector('.algorithm-step-count')?.textContent).toContain('Step 2');
+ expect(container.querySelector('.algorithm-step-message')?.textContent).toContain('Compare');
+ expect(container.querySelector('.algorithm-code-line.is-active')).not.toBeNull();
+ await click(container.querySelector<HTMLElement>('.algorithm-play')!);
+ expect(container.querySelector('.algorithm-step-message')).toBeNull();
+ await click(container.querySelector<HTMLElement>('.algorithm-play')!);
+ await click(container.querySelector<HTMLElement>('[aria-label="Reset"]')!);
+ await click(container.querySelector<HTMLElement>('[aria-label="Next step"]')!);
  await click(container.querySelector<HTMLElement>('[aria-label="Previous step"]')!);
  expect(container.querySelector('.algorithm-step-count')?.textContent).toContain('Step 1');
  await click(container.querySelector<HTMLElement>('.algorithm-app .pico-brand-home')!);
