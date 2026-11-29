@@ -22,7 +22,7 @@ export interface WorkspaceMenuModel {
 }
 
 const names: Record<NonNullable<PicoWorkspace>, string> = {
-  pseudocode: 'Pseudocode', python: 'Python', flowchart: 'Flowchart', algorithm: 'Algorithm Visualizer',
+  pseudocode: 'Pseudocode', python: 'Python', java: 'Java', 'visual-basic': 'Visual Basic', flowchart: 'Flowchart', algorithm: 'Algorithm Visualizer',
   logic: 'Logic Sim', cpu: 'CPU Studio', binary: 'Binary Lab', sql: 'SQL Playground',
   traffic: 'Traffic Storm', games: 'Games', learn: 'Learn',
 };
@@ -63,7 +63,7 @@ export function buildWorkspaceMenu(
 
   if (workspace === null) {
     for (const [label, route] of [
-      ['Pseudocode', 'pseudocode'], ['Python', 'python'],
+      ['Pseudocode', 'pseudocode'], ['Python', 'python'], ['Java', 'java'], ['Visual Basic', 'visual-basic'],
     ] as const) custom(label, Code2, 'open', () => navigate(route));
     choose('Appearance', '.home-theme-trigger', Settings2, 'view');
     return { title: 'Workspaces', actions };
@@ -94,6 +94,14 @@ export function buildWorkspaceMenu(
     else choose('Run program', 'button[data-tour="run"]', Play, 'run');
     choose('New project', 'button[aria-label="New project"]', Plus, 'files');
     choose('New file', 'button[aria-label="New file"]', FilePlus2, 'files');
+  }
+
+  if (workspace === 'java' || workspace === 'visual-basic') {
+    const stop = findText('.compiled-actions button', 'Stop waiting');
+    if (stop) add('Stop waiting', stop, Pause, 'run');
+    else choose('Run program', '.compiled-actions .compiled-run', Play, 'run');
+    add('Open source file', findText('.compiled-actions button', 'Open'), FilePlus2, 'files');
+    add('Download source file', findText('.compiled-actions button', 'Download'), Copy, 'files');
   }
 
   if (workspace === 'flowchart') {

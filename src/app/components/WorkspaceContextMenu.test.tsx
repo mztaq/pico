@@ -127,6 +127,22 @@ describe('workspace right-click menu', () => {
     expect(buildWorkspaceMenu('traffic', area).actions.some(action => action.label === 'Start simulation')).toBe(true);
     area.remove();
   });
+  it.each([['java','Java'],['visual-basic','Visual Basic']] as const)('uses the existing compiled workspace controls for %s', (workspace, title) => {
+    const area = document.createElement('div');
+    area.innerHTML = '<div class="compiled-actions"><button>Open</button><button>Download</button><button class="compiled-run">Run</button></div>';
+    document.body.append(area);
+    try {
+      const model = buildWorkspaceMenu(workspace, area);
+      expect(model.title).toBe(title);
+      expect(model.actions.map(action => action.label)).toEqual(['Run program','Open source file','Download source file']);
+      const run = vi.fn();
+      area.querySelector('.compiled-run')!.addEventListener('click', run);
+      model.actions[0]!.run();
+      expect(run).toHaveBeenCalledOnce();
+      area.querySelector('.compiled-run')!.outerHTML = '<button>Stop waiting</button>';
+      expect(buildWorkspaceMenu(workspace, area).actions[0]?.label).toBe('Stop waiting');
+    } finally { area.remove(); }
+  });
   it('uses a flat shadow-free menu with no decorative labels', () => {
     const css = readFileSync('src/app/components/workspace-context-menu.css', 'utf8');
     expect(css).toContain('box-shadow: none;');

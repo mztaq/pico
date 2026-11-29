@@ -64,7 +64,7 @@ export function CompiledWorkspace({ language, onHome }: { language: CompiledLang
     const link = document.createElement('a'); link.href = url; link.download = info.filename; link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
   }
-  return <div className="pico-app compiled-app workspace-fluid-surface" data-pico-theme={theme.id} data-high-contrast={theme.highContrast ? 'true' : undefined} style={cssVariables(theme) as React.CSSProperties}>
+  return <div className="pico-app compiled-app workspace-fluid-surface" data-compiled-language={language} data-pico-theme={theme.id} data-high-contrast={theme.highContrast ? 'true' : undefined} style={cssVariables(theme) as React.CSSProperties}>
     <WorkspaceFluidBackground theme={theme} />
     <header className="topbar pico-appbar">
       <div className="pico-appbar-lead">
