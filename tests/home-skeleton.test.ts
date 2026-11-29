@@ -52,13 +52,13 @@ describe('Pico workspace-selector home skeleton',()=>{
     expect(html).toContain('aria-label="Opening Pico home"');
     expect(html).toContain('role="status"');
     expect(html).toContain('aria-hidden="true"');
-    expect((html.match(/class="pico-load-home-card"/g)??[])).toHaveLength(9);
+    expect((html.match(/class="pico-load-home-card"/g)??[])).toHaveLength(11);
     expect((html.match(/class="pico-load-home-section /g)??[])).toHaveLength(3);
     expect(html).toContain('pico-load-home-section--code');
     expect(html).toContain('pico-load-home-section--visual');
     expect(html).toContain('pico-load-home-section--data');
     const document = new JSDOM(html).window.document;
-    for (const [kind, count] of [['code', 2], ['visual', 5], ['data', 2]] as const) {
+    for (const [kind, count] of [['code', 4], ['visual', 5], ['data', 2]] as const) {
       expect(document.querySelectorAll('.pico-load-home-section--' + kind + ' .pico-load-home-card')).toHaveLength(count);
     }
     expect(html).not.toContain('pico-load-home-section--games');
@@ -106,7 +106,7 @@ describe('Pico workspace-selector home skeleton',()=>{
       expect(document.defaultView!.getComputedStyle(landing).display==='none').toBe(path!=='/');
     }
     const home=new JSDOM(initialHtml).window.document.querySelector('.pico-initial-home-loading');
-    expect(home?.querySelectorAll('.pico-initial-home-card')).toHaveLength(9);
+    expect(home?.querySelectorAll('.pico-initial-home-card')).toHaveLength(11);
     expect(home?.querySelectorAll('.pico-initial-home-group')).toHaveLength(3);
     expect(home?.querySelectorAll('.pico-initial-home-data .pico-initial-home-card')).toHaveLength(2);
     expect(home?.querySelectorAll('.pico-initial-home-visual .pico-initial-home-card')).toHaveLength(5);

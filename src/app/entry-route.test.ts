@@ -12,6 +12,8 @@ describe('Pico browser and desktop entry routes', () => {
       expect(shouldRenderPicoWorkspace('/app', native)).toBe(true);
       expect(shouldRenderPicoWorkspace('/app/', native)).toBe(true);
       expect(shouldRenderPicoWorkspace('/app/cpu', native)).toBe(true);
+      expect(shouldRenderPicoWorkspace('/app/java', native)).toBe(true);
+      expect(shouldRenderPicoWorkspace('/app/visual-basic', native)).toBe(true);
       expect(shouldRenderPicoWorkspace('/app/sql', native)).toBe(true);
       expect(shouldRenderPicoWorkspace('/app/games', native)).toBe(true);
       expect(shouldRenderPicoWorkspace('/app/games/', native)).toBe(true);
