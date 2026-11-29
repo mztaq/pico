@@ -51,7 +51,6 @@
 .algorithm-complexity strong { color: var(--text); font-size: 12px; }
 .algorithm-home-preview { display: flex; align-items: end; justify-content: center; gap: 8px; padding: 10px 20px; }
 .algorithm-home-preview i { width: 7%; border-radius: 5px 5px 2px 2px; background: var(--accent); opacity: .75; transition: height .24s ease; }
-@keyframes algorithm-bar-in { from { opacity: .5; transform: scaleY(.94); transform-origin: bottom; } to { opacity: 1; transform: scaleY(1); } }
 @media (max-width: 620px) {
   .algorithm-topbar .pico-appbar-lead { min-width: 0; }
   .algorithm-content { width: min(100% - 24px, 900px); padding-top: 20px; }
@@ -71,4 +70,71 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .algorithm-bar { animation: none; transition: none; }
+}
+
+/* The same full-height, token-based panel layout used by Pico's studios. */
+.algorithm-app { width: 100%; height: 100dvh; min-height: 0; }
+.algorithm-content { width: 100%; max-width: none; min-height: 100%; display: flex; flex-direction: column; padding: 18px 20px 20px; }
+.algorithm-heading { margin-bottom: 14px; }
+.algorithm-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: 14px; flex: 1; align-items: stretch; min-height: 0; }
+.algorithm-card, .algorithm-explainer { border-radius: var(--ds-radius-md, 10px); border-color: var(--ds-line); background: var(--ds-panel); min-width: 0; }
+.algorithm-card { display: flex; flex-direction: column; }
+.algorithm-toolbar { flex-wrap: wrap; align-items: end; justify-content: flex-start; gap: 10px; padding: 12px 14px; }
+.algorithm-toolbar-actions { margin-left: auto; }
+.algorithm-select-label select, .algorithm-select-label input { border-radius: var(--ds-radius-md); background: var(--ds-panel-raised); border-color: var(--ds-line-strong); }
+.algorithm-size-label select { min-width: 75px; }
+.algorithm-quiet-button { border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-panel-raised); color: var(--ds-text); }
+.algorithm-chart { flex: 1; display: flex; flex-direction: column; min-height: 320px; padding: 26px 18px 12px; border-bottom: 1px solid var(--ds-line); }
+.algorithm-bars { --bar-gap: 6px; position: relative; flex: 1; height: auto; min-height: 220px; display: block; padding: 0; background: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), var(--ds-line) calc(25% - 1px), var(--ds-line) 25%); }
+.algorithm-bar { position: absolute; bottom: 0; margin-left: calc(var(--bar-gap) / 2); display: flex; align-items: flex-start; justify-content: center; border-radius: 4px 4px 1px 1px; background: color-mix(in srgb, var(--accent) 65%, var(--ds-panel-raised)); transform: none; animation: none; transition: left var(--bar-duration) cubic-bezier(.22,.8,.25,1), background-color 90ms linear; }
+.algorithm-bar span { font: 650 11px var(--ds-font-code); color: var(--on-accent); margin-top: 6px; }
+.algorithm-bar.is-sorted { background: #23966f; }
+.algorithm-bar.is-active { background: #c68a26; z-index: 2; transform: none; }
+.algorithm-bar.is-moving { background: var(--accent); z-index: 3; }
+.algorithm-bar.is-active span, .algorithm-bar.is-sorted span { color: #fff; }
+.algorithm-bars[data-dense="true"] { --bar-gap: 2px; }
+.algorithm-bars[data-dense="true"] .algorithm-bar span, .algorithm-indexes[data-dense="true"] { display: none; }
+.algorithm-indexes { padding: 7px 0 0; gap: 0; }
+.algorithm-indexes span { min-width: 0; }
+.algorithm-legend { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; padding: 15px 0 2px; color: var(--ds-muted); font-size: 11px; }
+.algorithm-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.algorithm-legend i { width: 9px; height: 9px; border-radius: 2px; background: color-mix(in srgb, var(--accent) 65%, var(--ds-panel-raised)); }
+.algorithm-legend i.legend-active { background: #c68a26; }
+.algorithm-legend i.legend-move { background: var(--accent); }
+.algorithm-legend i.legend-sorted { background: #23966f; }
+.algorithm-caption { min-height: 54px; padding: 10px 14px; }
+.algorithm-variables { padding: 10px 14px; }
+.algorithm-progress { height: 3px; background: var(--ds-line); }
+.algorithm-progress > div { height: 100%; background: var(--accent); }
+.algorithm-controls { padding: 12px 14px; flex-wrap: wrap; }
+.algorithm-play { border-radius: var(--ds-radius-md); min-height: 36px; min-width: 96px; }
+.algorithm-sound[aria-pressed="false"] { color: var(--ds-muted); }
+.algorithm-explainer { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 20px; margin: 0; padding: 16px; }
+.algorithm-explainer h2 { margin: 0 0 8px; font-size: 17px; }
+.algorithm-code { max-width: none; margin-top: 14px; padding: 12px; border-radius: var(--ds-radius-md); background: var(--ds-sunken); font-size: 12px; }
+.algorithm-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+.algorithm-metrics > div { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-panel-raised); }
+.algorithm-metrics span { color: var(--ds-muted); font-size: 11px; }
+.algorithm-metrics strong { font: 650 23px var(--ds-font-code); color: var(--ds-text); }
+.algorithm-app :is(button, select, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 900px) {
+  .algorithm-workspace { grid-template-columns: minmax(0, 1fr); }
+  .algorithm-chart { min-height: 350px; }
+}
+@media (max-width: 620px) {
+  .algorithm-content { padding: 12px; }
+  .algorithm-toolbar { flex-direction: row; align-items: end; }
+  .algorithm-select-label { min-width: 0; flex: 1 1 140px; }
+  .algorithm-size-label, .algorithm-target-label { flex: 1 1 90px; }
+  .algorithm-select-label select { min-width: 0; }
+  .algorithm-toolbar-actions { margin-left: 0; }
+  .algorithm-chart { min-height: 290px; padding-inline: 8px; }
+  .algorithm-bars { --bar-gap: 3px; min-height: 210px; }
+  .algorithm-bar span { font-size: 9px; }
+  .algorithm-controls { flex-direction: row; align-items: center; }
+  .algorithm-bars:has(> .algorithm-bar:nth-child(25)) .algorithm-bar span { display: none; }
+  .algorithm-indexes:has(> span:nth-child(25)) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .algorithm-bar { transition: none; }
 }

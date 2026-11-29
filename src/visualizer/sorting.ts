@@ -7,6 +7,8 @@ export interface AlgorithmFrame {
   sorted: number[];
   label: string;
   variables: string[];
+  ids?: number[];
+  operation?: 'compare' | 'move' | 'complete';
 }
 
 export interface AlgorithmInfo {
@@ -25,7 +27,7 @@ export const ALGORITHM_INFO: Record<AlgorithmId, AlgorithmInfo> = {
   minimum: { name: 'Finding minimum', description: 'Keep the smallest value seen so far while scanning the list.', complexity: 'O(n) time · O(1) space', python: 'smallest = data[0]\nfor index in range(1, len(data)):\n    if data[index] < smallest:\n        smallest = data[index]' },
   average: { name: 'Finding average', description: 'Add all values, then divide the total by the number of items.', complexity: 'O(n) time · O(1) space', python: 'total = 0\nfor value in data:\n    total = total + value\naverage = total / len(data)' },
   selection: { name: 'Selection sort · extra', description: 'Find the smallest remaining value and place it in the next open position.', complexity: 'O(n²) time · O(1) space', python: 'for start in range(len(data)):\n    smallest = start\n    for index in range(start + 1, len(data)):\n        if data[index] < data[smallest]:\n            smallest = index\n    data[start], data[smallest] = data[smallest], data[start]' },
-  insertion: { name: 'Insertion sort · extra', description: 'Take each value and slide it left into its correct place in the sorted section.', complexity: 'O(n²) time · O(1) space', python: 'for index in range(1, len(data)):\n    value = data[index]\n    position = index - 1\n    while position >= 0 and data[position] > value:\n        data[position + 1] = data[position]\n        position = position - 1\n    data[position + 1] = value' },
+  insertion: { name: 'Insertion sort · extra', description: 'Take each value and slide it left into its correct place in the sorted section.', complexity: 'O(n²) time · O(1) space', python: 'for index in range(1, len(data)):\n    position = index\n    while position > 0 and data[position - 1] > data[position]:\n        data[position - 1], data[position] = data[position], data[position - 1]\n        position = position - 1' },
 };
 
 export function createAlgorithmFrames(input: readonly number[], algorithm: AlgorithmId, target = 50): AlgorithmFrame[] {
@@ -60,7 +62,7 @@ export function createAlgorithmFrames(input: readonly number[], algorithm: Algor
       const qualifies = value >= target;
       if (qualifies) count++;
       visited.add(index);
-      add([index], qualifies ? [...visited] : [], `${value} ${qualifies ? 'meets' : 'does not meet'} the condition (≥ ${target}).${qualifies ? ` Count is now ${count}.` : ''}`, [`count = ${count}`, `condition: value ≥ ${target}`]);
+      add([index], [...visited].filter(position => values[position]! >= target), `${value} ${qualifies ? 'meets' : 'does not meet'} the condition (≥ ${target}).${qualifies ? ` Count is now ${count}.` : ''}`, [`count = ${count}`, `condition: value ≥ ${target}`]);
     });
     add([], [...visited].filter(index => values[index]! >= target), `${count} item${count === 1 ? '' : 's'} are at least ${target}.`, [`count = ${count}`]);
   } else {
@@ -81,19 +83,24 @@ export function createAlgorithmFrames(input: readonly number[], algorithm: Algor
 
 export function createSortFrames(input: readonly number[], algorithm: SortAlgorithm): Omit<AlgorithmFrame, 'variables'>[] {
   const values = [...input];
-  const frames: Omit<AlgorithmFrame, 'variables'>[] = [{ values: [...values], active: [], sorted: [], label: 'Ready to sort.' }];
-  const add = (active: number[], sorted: number[], label: string) => frames.push({ values: [...values], active, sorted: [...sorted], label });
+  const ids = values.map((_, index) => index);
+  const frames: Omit<AlgorithmFrame, 'variables'>[] = [{ values: [...values], ids: [...ids], active: [], sorted: [], label: 'Ready to sort.' }];
+  const add = (active: number[], sorted: number[], label: string, operation?: AlgorithmFrame['operation']) => frames.push({ values: [...values], ids: [...ids], active, sorted: [...sorted], label, operation });
+  const swap = (left: number, right: number) => {
+    [values[left], values[right]] = [values[right]!, values[left]!];
+    [ids[left], ids[right]] = [ids[right]!, ids[left]!];
+  };
   const sorted = new Set<number>();
 
   if (algorithm === 'bubble') {
     for (let end = values.length - 1; end > 0; end--) {
       let swapped = false;
       for (let index = 0; index < end; index++) {
-        add([index, index + 1], [...sorted], `Compare ${values[index]} and ${values[index + 1]}.`);
+        add([index, index + 1], [...sorted], `Compare ${values[index]} and ${values[index + 1]}.`, 'compare');
         if (values[index]! > values[index + 1]!) {
-          [values[index], values[index + 1]] = [values[index + 1]!, values[index]!];
+          swap(index, index + 1);
           swapped = true;
-          add([index, index + 1], [...sorted], `Swap them: ${values[index]} moves left.`);
+          add([index, index + 1], [...sorted], `Swap them: ${values[index]} moves left.`, 'move');
         }
       }
       sorted.add(end);
@@ -103,34 +110,33 @@ export function createSortFrames(input: readonly number[], algorithm: SortAlgori
     for (let start = 0; start < values.length; start++) {
       let min = start;
       for (let index = start + 1; index < values.length; index++) {
-        add([min, index], [...sorted], `Compare ${values[min]} with ${values[index]}; keep the smaller value.`);
+        add([min, index], [...sorted], `Compare ${values[min]} with ${values[index]}; keep the smaller value.`, 'compare');
         if (values[index]! < values[min]!) min = index;
       }
       if (min !== start) {
-        [values[start], values[min]] = [values[min]!, values[start]!];
-        add([start, min], [...sorted], `Place ${values[start]} in position ${start + 1}.`);
+        swap(start, min);
+        add([start, min], [...sorted], `Place ${values[start]} in position ${start + 1}.`, 'move');
       }
       sorted.add(start);
     }
   } else {
     sorted.add(0);
     for (let index = 1; index < values.length; index++) {
-      const value = values[index]!;
-      let cursor = index - 1;
-      while (cursor >= 0) {
-        add([cursor, cursor + 1], [...sorted], `Compare ${value} with ${values[cursor]}.`);
-        if (values[cursor]! <= value) break;
-        values[cursor + 1] = values[cursor]!;
+      let cursor = index;
+      while (cursor > 0) {
+        add([cursor - 1, cursor], [...sorted], `Compare ${values[cursor - 1]} and ${values[cursor]}.`, 'compare');
+        if (values[cursor - 1]! <= values[cursor]!) break;
+        const value = values[cursor]!;
+        swap(cursor - 1, cursor);
         cursor--;
-        add([cursor + 1, cursor + 2], [...sorted], `Shift ${value} one place to the left.`);
+        add([cursor, cursor + 1], [...sorted], `Move ${value} one place to the left.`, 'move');
       }
-      values[cursor + 1] = value;
       sorted.add(index);
-      add([cursor + 1], [...sorted], `Insert ${value} into the sorted section.`);
+      add([cursor], [...sorted], `Insert ${values[cursor]} into the sorted section.`);
     }
   }
 
-  add([], values.map((_, index) => index), 'Sorted! Every value is in the right place.');
+  add([], values.map((_, index) => index), 'Sorted! Every value is in the right place.', 'complete');
   return frames;
 }
 
