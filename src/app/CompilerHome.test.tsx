@@ -432,3 +432,30 @@ it('keeps the external status page out of the workspace chooser and desktop app'
   expect(container.querySelector('.home-status-link')).toBeNull();
   expect(container.querySelector('a[href="https://status.picompiler.pages.dev/"]')).toBeNull();
 });
+
+it('remembers the last algorithm and array size when reopening or reloading the visualizer', async()=>{
+ const open = async () => {
+   const choice=[...container.querySelectorAll<HTMLElement>('.compiler-choice')].find(item=>item.querySelector('h2')?.textContent==='Algorithm Visualizer')!;
+   await click(choice);
+ };
+ await open();
+ const algorithm=container.querySelector<HTMLSelectElement>('[aria-label="Algorithm"]')!;
+ const size=container.querySelector<HTMLSelectElement>('[aria-label="Array size"]')!;
+ await act(async()=>{algorithm.value='maximum';algorithm.dispatchEvent(new Event('change',{bubbles:true}));});
+ await act(async()=>{size.value='64';size.dispatchEvent(new Event('change',{bubbles:true}));});
+ await click(container.querySelector<HTMLElement>('[aria-label="Next step"]')!);
+ expect(JSON.parse(localStorage.getItem('pico.algorithm.preferences.v1')!)).toEqual({algorithm:'maximum',size:64});
+ await click(container.querySelector<HTMLElement>('[aria-label="Go to home screen"]')!);
+ await open();
+ expect(container.querySelector<HTMLSelectElement>('[aria-label="Algorithm"]')?.value).toBe('maximum');
+ expect(container.querySelector<HTMLSelectElement>('[aria-label="Array size"]')?.value).toBe('64');
+ expect(container.querySelector('.algorithm-bars')?.getAttribute('data-bar-count')).toBe('64');
+ expect(container.querySelector('.algorithm-chart')?.getAttribute('aria-label')).toContain('Step 1 of');
+ await act(async()=>root.unmount());
+ root=createRoot(container);
+ await act(async()=>root.render(<App/>));
+ await vi.waitFor(()=>expect(container.querySelector('.algorithm-app')).not.toBeNull());
+ expect(container.querySelector<HTMLSelectElement>('[aria-label="Algorithm"]')?.value).toBe('maximum');
+ expect(container.querySelector<HTMLSelectElement>('[aria-label="Array size"]')?.value).toBe('64');
+ expect(container.querySelector<HTMLButtonElement>('[aria-label="Previous step"]')?.disabled).toBe(true);
+});

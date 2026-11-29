@@ -115,7 +115,7 @@ function Privacy() {
 function Cookies() {
   return <>
     <Section title="Essential storage">
-      <p>Browser storage saves projects, SQL databases, saved queries, display preferences, settings and consent choices needed for Pico to work. SQL databases and queries remain on your device in IndexedDB and local storage independently of optional cookie consent. Clearing site data removes this local work.</p>
+      <p>Browser storage saves projects, SQL databases, saved queries, display preferences, settings and consent choices needed for Pico to work. Algorithm Visualizer remembers the last selected algorithm and array size on your device, without sending these choices to analytics. SQL databases and queries remain on your device in IndexedDB and local storage independently of optional cookie consent. Clearing site data removes this local work.</p>
     </Section>
     <Section title="Your choices">
       <p><strong>Analytics</strong> records visits, browser information and workspace usage. <strong>Preferences</strong> remembers selected settings. Both are off until you opt in. Neither collects your code, project files, console input, SQL queries or database contents. SQL Playground and Algorithm Visualizer usage tracking records active time only when analytics consent is enabled. Algorithm Visualizer array values, selected algorithms and execution results are not collected by analytics.</p>

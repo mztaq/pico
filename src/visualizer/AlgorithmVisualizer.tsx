@@ -7,6 +7,7 @@ import { WorkspaceFluidBackground } from '../app/components/WorkspaceFluidBackgr
 import { highlightPseudocode } from '../app/components/HighlightedCode';
 import { ALGORITHM_INFO, createVisualizationFrames, createRandomValues, ARRAY_SIZES, SORTING_ALGORITHMS, OTHER_ALGORITHMS, playbackForSize, type AlgorithmId } from './sorting';
 import { AlgorithmBars } from './AlgorithmBars';
+import { loadAlgorithmPreferences, saveAlgorithmPreferences } from './preferences';
 import './algorithm-visualizer.css';
 
 const FluidBackground = memo(WorkspaceFluidBackground);
@@ -31,8 +32,11 @@ const AlgorithmCode = memo(function AlgorithmCode({ code, activeLines, name }: {
 
 export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
   const [theme, setTheme] = useState(() => getTheme(loadSettings().theme));
-  const [algorithm, setAlgorithm] = useState<AlgorithmId>('bubble');
-  const [values, setValues] = useState(() => createRandomValues());
+  const [initialPreferences] = useState(loadAlgorithmPreferences);
+  const [algorithm, setAlgorithm] = useState<AlgorithmId>(initialPreferences.algorithm);
+  const [values, setValues] = useState(() => createRandomValues(initialPreferences.size));
+  const size = values.length;
+  useEffect(() => { saveAlgorithmPreferences({ algorithm, size }); }, [algorithm, size]);
   const [target, setTarget] = useState(50);
   const [targetDraft, setTargetDraft] = useState('50');
   const [step, setStep] = useState(0);
