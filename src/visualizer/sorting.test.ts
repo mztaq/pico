@@ -126,3 +126,32 @@ describe('algorithm grouping and final results', () => {
     expect(frames[3]?.sorted).toEqual([0, 2]);
   });
 });
+
+describe('live algorithm values', () => {
+  const input = [20, 80, 10, 50];
+  it('reports the running total and current value on every step', () => {
+    const frames = createAlgorithmFrames(input, 'total');
+    expect(frames.map(frame => frame.readout?.value)).toEqual([0, 20, 100, 110, 160, 160]);
+    expect(frames[2]?.readout?.current).toBe(80);
+    expect(frames.at(-1)?.readout?.current).toBeUndefined();
+  });
+  it('reports the running average using only processed values', () => {
+    const frames = createAlgorithmFrames(input, 'average');
+    expect(frames.map(frame => frame.readout?.value)).toEqual([null, 20, 50, 36.67, 40, 40]);
+    expect(frames[3]?.readout?.details).toEqual([{ label: 'Total', value: 110 }, { label: 'Items', value: 3 }]);
+  });
+  it('reports current extrema independently from the value being compared', () => {
+    const max = createAlgorithmFrames(input, 'maximum');
+    const min = createAlgorithmFrames(input, 'minimum');
+    expect(max.map(frame => frame.readout?.value)).toEqual([null, 20, 80, 80, 80, 80]);
+    expect(min.map(frame => frame.readout?.value)).toEqual([null, 20, 20, 10, 10, 10]);
+    expect(max[3]?.readout?.current).toBe(10);
+    expect(max[3]?.sorted).toEqual([1]);
+    expect(max[3]?.active).toEqual([2]);
+  });
+  it('reports count and search results without depending on step messages', () => {
+    expect(createAlgorithmFrames(input, 'count', 50).map(frame => frame.readout?.value)).toEqual([0, 0, 1, 1, 2, 2]);
+    expect(createAlgorithmFrames(input, 'linear-search', 80).at(-1)?.readout?.value).toBe('Found');
+    expect(createAlgorithmFrames(input, 'linear-search', 99).at(-1)?.readout?.value).toBe('Not found');
+  });
+});

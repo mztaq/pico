@@ -4,7 +4,15 @@ export type AlgorithmId = 'linear-search' | 'bubble' | 'total' | 'count' | 'maxi
 export const SORTING_ALGORITHMS = ['bubble', 'selection', 'insertion'] as const satisfies readonly AlgorithmId[];
 export const OTHER_ALGORITHMS = ['linear-search', 'total', 'count', 'maximum', 'minimum', 'average'] as const satisfies readonly AlgorithmId[];
 
+export interface AlgorithmReadout {
+  label: string;
+  value: number | string | null;
+  current?: number;
+  details?: readonly { label: string; value: number | string }[];
+}
+
 export interface AlgorithmFrame {
+  readout?: AlgorithmReadout;
   values: number[];
   active: number[];
   sorted: number[];
@@ -41,11 +49,17 @@ export function createAlgorithmFrames(input: readonly number[], algorithm: Algor
   }
 
   const values = [...input];
-  const frames: AlgorithmFrame[] = [{ values: [...values], active: [], sorted: [], label: 'Ready to begin.', variables: [] }];
-  const add = (active: number[], sorted: number[], label: string, variables: string[], codeLines: readonly number[] = []) => frames.push({ values: [...values], active, sorted: [...sorted], label, variables, codeLines });
+  const initialReadout: AlgorithmReadout = algorithm === 'total' ? { label: 'Total', value: 0 }
+    : algorithm === 'average' ? { label: 'Average so far', value: null, details: [{ label: 'Total', value: 0 }, { label: 'Items', value: 0 }] }
+    : algorithm === 'count' ? { label: 'Count', value: 0 }
+    : algorithm === 'maximum' ? { label: 'Maximum', value: null }
+    : algorithm === 'minimum' ? { label: 'Minimum', value: null }
+    : { label: 'Result', value: null };
+  const frames: AlgorithmFrame[] = [{ values: [...values], active: [], sorted: [], label: 'Ready to begin.', variables: [], readout: initialReadout }];
+  const add = (active: number[], sorted: number[], label: string, variables: string[], codeLines: readonly number[] = [], readout?: AlgorithmReadout) => frames.push({ values: [...values], active, sorted: [...sorted], label, variables, codeLines, readout });
   const visited = new Set<number>();
   if (!values.length && (algorithm === 'average' || algorithm === 'maximum' || algorithm === 'minimum')) {
-    add([], [], 'No values to process.', ['result = undefined']);
+    add([], [], 'No values to process.', ['result = undefined'], [], { label: initialReadout.label, value: 'No values' });
     return frames;
   }
 
@@ -53,39 +67,43 @@ export function createAlgorithmFrames(input: readonly number[], algorithm: Algor
     let found = -1;
     for (let index = 0; index < values.length; index++) {
       visited.add(index);
-      add([index], [...visited], `Check item ${index + 1}: ${values[index]} ${values[index] === target ? 'matches' : 'does not match'} ${target}.`, [`index = ${index}`, `target = ${target}`], values[index] === target ? [2, 3, 4] : [2]);
+      add([index], [...visited], `Check item ${index + 1}: ${values[index]} ${values[index] === target ? 'matches' : 'does not match'} ${target}.`, [`index = ${index}`, `target = ${target}`], values[index] === target ? [2, 3, 4] : [2], { label: 'Result', value: values[index] === target ? 'Found' : null, current: values[index]!, details: [{ label: 'Checks', value: visited.size }] });
       if (values[index] === target) { found = index; break; }
     }
-    add([], found < 0 ? [] : [found], found < 0 ? `${target} was not found in the list.` : `Found ${target} at position ${found + 1}.`, [`result = ${found < 0 ? 'not found' : found}`, `checks = ${visited.size}`], found < 0 ? [] : [3, 4]);
+    add([], found < 0 ? [] : [found], found < 0 ? `${target} was not found in the list.` : `Found ${target} at position ${found + 1}.`, [`result = ${found < 0 ? 'not found' : found}`, `checks = ${visited.size}`], found < 0 ? [] : [3, 4], { label: 'Result', value: found < 0 ? 'Not found' : 'Found', details: found < 0 ? [{ label: 'Checks', value: visited.size }] : [{ label: 'Index', value: found }, { label: 'Checks', value: visited.size }] });
   } else if (algorithm === 'total' || algorithm === 'average') {
     let total = 0;
     values.forEach((value, index) => {
       total += value;
       visited.add(index);
-      add([index], [...visited], `Add ${value} to the running total: ${total}.`, [`total = ${total}`, `items processed = ${index + 1}`], [2]);
+      add([index], [...visited], `Add ${value} to the running total: ${total}.`, [`total = ${total}`, `items processed = ${index + 1}`], [2], algorithm === 'average'
+        ? { label: 'Average so far', value: Number((total / (index + 1)).toFixed(2)), current: value, details: [{ label: 'Total', value: total }, { label: 'Items', value: index + 1 }] }
+        : { label: 'Total', value: total, current: value });
     });
-    add([], values.map((_, index) => index), algorithm === 'average' ? `Average = ${total} ÷ ${values.length} = ${(total / values.length).toFixed(2)}.` : `Final total = ${total}.`, algorithm === 'average' ? [`total = ${total}`, `average = ${(total / values.length).toFixed(2)}`] : [`total = ${total}`], algorithm === 'average' ? [3] : [2]);
+    add([], values.map((_, index) => index), algorithm === 'average' ? `Average = ${total} ÷ ${values.length} = ${(total / values.length).toFixed(2)}.` : `Final total = ${total}.`, algorithm === 'average' ? [`total = ${total}`, `average = ${(total / values.length).toFixed(2)}`] : [`total = ${total}`], algorithm === 'average' ? [3] : [2], algorithm === 'average'
+      ? { label: 'Average', value: Number((total / values.length).toFixed(2)), details: [{ label: 'Total', value: total }, { label: 'Items', value: values.length }] }
+      : { label: 'Total', value: total });
   } else if (algorithm === 'count') {
     let count = 0;
     const matches: number[] = [];
     values.forEach((value, index) => {
       const qualifies = value >= target;
       if (qualifies) { count++; matches.push(index); }
-      add([index], matches, `${value} ${qualifies ? 'meets' : 'does not meet'} the condition (≥ ${target}).${qualifies ? ` Count is now ${count}.` : ''}`, [`count = ${count}`, `condition: value ≥ ${target}`], qualifies ? [2, 3] : [2]);
+      add([index], matches, `${value} ${qualifies ? 'meets' : 'does not meet'} the condition (≥ ${target}).${qualifies ? ` Count is now ${count}.` : ''}`, [`count = ${count}`, `condition: value ≥ ${target}`], qualifies ? [2, 3] : [2], { label: 'Count', value: count, current: value });
     });
-    add([], matches, `${count} item${count === 1 ? '' : 's'} are at least ${target}.`, [`count = ${count}`], []);
+    add([], matches, `${count} item${count === 1 ? '' : 's'} are at least ${target}.`, [`count = ${count}`], [], { label: 'Count', value: count });
   } else {
     const findMax = algorithm === 'maximum';
     let best = values[0]!;
     let bestIndex = 0;
-    add([0], [0], `Start with ${best} as the ${findMax ? 'maximum' : 'minimum'} so far.`, [`${findMax ? 'maximum' : 'minimum'} = ${best}`], [0]);
+    add([0], [0], `Start with ${best} as the ${findMax ? 'maximum' : 'minimum'} so far.`, [`${findMax ? 'maximum' : 'minimum'} = ${best}`], [0], { label: findMax ? 'Maximum' : 'Minimum', value: best, current: best });
     for (let index = 1; index < values.length; index++) {
       const improves = findMax ? values[index]! > best : values[index]! < best;
       if (improves) { best = values[index]!; bestIndex = index; }
       visited.add(index);
-      add([...new Set([index, bestIndex])], [bestIndex], `${values[index]} ${improves ? `becomes the new ${findMax ? 'maximum' : 'minimum'}` : `does not replace ${best}`}.`, [`${findMax ? 'maximum' : 'minimum'} = ${best}`, `position = ${bestIndex + 1}`], improves ? [2, 3] : [2]);
+      add([index], [bestIndex], `${values[index]} ${improves ? `becomes the new ${findMax ? 'maximum' : 'minimum'}` : `does not replace ${best}`}.`, [`${findMax ? 'maximum' : 'minimum'} = ${best}`, `position = ${bestIndex + 1}`], improves ? [2, 3] : [2], { label: findMax ? 'Maximum' : 'Minimum', value: best, current: values[index]! });
     }
-    add([], [bestIndex], `The ${findMax ? 'maximum' : 'minimum'} is ${best}, at position ${bestIndex + 1}.`, [`${findMax ? 'maximum' : 'minimum'} = ${best}`]);
+    add([], [bestIndex], `The ${findMax ? 'maximum' : 'minimum'} is ${best}, at position ${bestIndex + 1}.`, [`${findMax ? 'maximum' : 'minimum'} = ${best}`], [], { label: findMax ? 'Maximum' : 'Minimum', value: best });
   }
   return frames;
 }

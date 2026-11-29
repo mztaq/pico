@@ -173,7 +173,13 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
             <h2>{info.name}</h2>
             <p>{info.description}</p>
             {isSort && <div className="algorithm-metrics"><span><strong>{metrics.comparisons.toLocaleString('en-US')}</strong> comparisons</span><span><strong>{metrics.moves.toLocaleString('en-US')}</strong> {algorithm === 'insertion' ? 'moves' : 'swaps'}</span></div>}
-            {frame.variables.length > 0 && <div className="algorithm-variables" aria-label="Current variable values">{frame.variables.map(variable => <code key={variable}>{variable}</code>)}</div>}
+            {frame.readout && <div className="algorithm-readout" aria-label="Current algorithm values" aria-live={playing ? 'off' : 'polite'}>
+              <div className="algorithm-readout-primary"><span>{frame.readout.label}</span><strong>{frame.readout.value ?? '—'}</strong></div>
+              {(frame.readout.current !== undefined || !!frame.readout.details?.length) && <div className="algorithm-readout-details">
+                {frame.readout.current !== undefined && <span>Current <strong>{frame.readout.current}</strong></span>}
+                {frame.readout.details?.map(detail => <span key={detail.label}>{detail.label} <strong>{detail.value}</strong></span>)}
+              </div>}
+            </div>}
             <AlgorithmCode code={info.python} activeLines={frame.codeLines ?? EMPTY_LINES} name={info.name}/>
           </section>
         </div>

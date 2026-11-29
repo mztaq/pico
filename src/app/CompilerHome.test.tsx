@@ -348,6 +348,14 @@ it('opens the Algorithm Visualizer without redundant header labels',async()=>{
  await click(container.querySelector<HTMLElement>('[aria-label="Previous step"]')!);
  expect(container.querySelector('.algorithm-chart')?.getAttribute('aria-label')).toContain('Step 1 of');
  expect(container.querySelector<HTMLButtonElement>('[aria-label="Previous step"]')?.disabled).toBe(true);
+ const algorithmSelect = container.querySelector<HTMLSelectElement>('[aria-label="Algorithm"]')!;
+ await act(async()=>{algorithmSelect.value='total';algorithmSelect.dispatchEvent(new Event('change',{bubbles:true}));});
+ expect(container.querySelector('.algorithm-readout-primary strong')?.textContent).toBe('0');
+ await click(container.querySelector<HTMLElement>('[aria-label="Next step"]')!);
+ expect(Number(container.querySelector('.algorithm-readout-primary strong')?.textContent)).toBeGreaterThan(0);
+ expect(container.querySelector('.algorithm-readout-details')?.textContent).toContain('Current');
+ await click(container.querySelector<HTMLElement>('[aria-label="Previous step"]')!);
+ expect(container.querySelector('.algorithm-readout-primary strong')?.textContent).toBe('0');
  await click(container.querySelector<HTMLElement>('.algorithm-app .pico-brand-home')!);
  expect(window.location.pathname).toBe('/app');
 });
