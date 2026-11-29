@@ -36,6 +36,16 @@ describe('Pico workspace-selector home skeleton',()=>{
     expect(boot).toContain('pico-initial-home-learning');
     expect(new JSDOM(boot).window.document.querySelector('.pico-initial-home-hero .pico-initial-home-tech')).not.toBeNull();
   });
+  it('keeps comfortable hero spacing consistent with both loading screens',()=>{
+    const home=read('src/styles/home.css');
+    const loading=read('src/app/components/workspace-loading.css');
+    const boot=read('index.html');
+    for(const css of [home,loading,boot]){
+      expect(css).toMatch(/home-hero\s*\{[^}]*gap:\s*18px/);
+      expect(css).toMatch(/home-hero\s*\{[^}]*margin-bottom:\s*28px/);
+      expect(css).toMatch(/home-hero\s*\{[^}]*gap:\s*16px/);
+    }
+  });
   it('matches the Code, Visual Labs and Data Lab card counts',()=>{
     const html=renderToStaticMarkup(createElement(HomeLoading));
     expect(html).toContain('data-loading-workspace="Home"');

@@ -126,7 +126,7 @@ body:has(.pico-cookie-banner) .pico-home {
 
 
 .home-inner { position: relative; z-index: 1; width: min(1120px, 100%); margin: 0 auto; padding: 68px 20px 40px; }
-.home-hero { width: 100%; max-width: none; margin-bottom: 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.home-hero { width: 100%; max-width: none; margin-bottom: 28px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
 .pico-home h1 { margin: 0; font-size: clamp(29px, 2.8vw, 38px); font-weight: 700; line-height: 1.12; letter-spacing: -.04em; }
 
 .pico-home .compiler-choices { width: 100%; display: flex; flex-direction: column; gap: 24px; }
@@ -145,7 +145,8 @@ body:has(.pico-cookie-banner) .pico-home {
 .pico-home .home-group--visual .compiler-choice-icon svg { width: 15px; height: 15px; }
 .pico-home .home-group--visual .compiler-choice h2 { font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
 .pico-home .home-group--visual .compiler-choice p { margin-top: 7px; font-size: 12px; line-height: 1.45; }
-.pico-home .home-hero .home-learning-link { margin-top: 0; min-height: 36px; }
+.pico-home .home-hero .home-learning-link { margin-top: 2px; min-height: 40px; }
+.pico-home .home-hero .home-tech-cycle { margin-top: 4px; }
 .pico-home .home-hero .home-brand { font-size: 44px; }
 .pico-home .home-hero .home-brand img { width: 44px; height: 44px; }
 
@@ -241,7 +242,7 @@ body:has(.pico-cookie-banner) .pico-home {
   .pico-home .home-games-link span { display: none; }
   .pico-home h1 { font-size: clamp(26px, 6.5vw, 33px); }
   .home-inner { padding: 70px 16px 32px; }
-  .home-hero { gap: 10px; margin-bottom: 18px; }
+  .home-hero { gap: 16px; margin-bottom: 24px; }
   .pico-home .home-hero .home-brand { font-size: 37px; }
   .pico-home .home-hero .home-brand img { width: 40px; height: 40px; }
   .home-group-head { flex-direction: column; gap: 2px; }
