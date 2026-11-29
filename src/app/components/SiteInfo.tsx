@@ -68,14 +68,21 @@ function PicoTeam() {
       roles: ['Concept Developer', 'UX Feedback'],
     },
     {
-      name: 'Coming soon...',
-      description: 'Another spot for a future Pico concept developer.',
+      name: 'Maro Ikede',
+      description: 'Alongside Hamza and Mithunan, I focus on what students need from Pico and propose concepts for future workspaces.',
       founder: false,
       roles: ['Concept Developer'],
     },
+    {
+      name: 'Omar Fakhreldin',
+      description: 'I help come up with content ideas for Pico’s TikTok and Instagram accounts and work with the team to plan what we post next.',
+      founder: false,
+      media: true,
+      roles: ['Media Planning Assistant'],
+    },
   ];
-  const renderCard = ({ name, description, roles, founder }: typeof authors[number], index: number) =>
-    <section className={`author-card${founder ? ' author-card--founder' : ''}`} key={`${founder ? "founder" : "concept"}-${index}`}>
+  const renderCard = ({ name, description, roles, founder, media }: typeof authors[number]) =>
+    <section className={`author-card${founder ? ' author-card--founder' : media ? ' author-card--media' : ''}`} key={name}>
       <h3>{name}</h3>
       <p className="author-description">{description}</p>
       <ul className="author-roles" aria-label={`Roles for ${name}`}>{roles.map(role => <li key={role}>{role}</li>)}</ul>
@@ -84,7 +91,9 @@ function PicoTeam() {
     <h2 className="team-group-title">Co-founders</h2>
     {authors.filter(author => author.founder).map(renderCard)}
     <h2 className="team-group-title team-group-title--concept">Concept Developers</h2>
-    {authors.filter(author => !author.founder).map(renderCard)}
+    {authors.filter(author => !author.founder && !author.media).map(renderCard)}
+    <h2 className="team-group-title team-group-title--media">Media</h2>
+    {authors.filter(author => author.media).map(renderCard)}
   </div>;
 }
 

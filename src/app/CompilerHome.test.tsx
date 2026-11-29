@@ -154,7 +154,7 @@ it('uses the Pico logo to return to Workspaces from Games and the compiler',asyn
   expect(window.location.pathname).toBe('/app');
   expect(container.querySelector('.home-hero h1')?.textContent).toBe('Choose your workspace');
 });
-it('shows three matching concept developer cards and prominent co-founders',async()=>{
+it('shows three concept developers, a media assistant and prominent co-founders',async()=>{
   await act(async()=>{
     window.location.hash='#team';
     window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -162,8 +162,10 @@ it('shows three matching concept developer cards and prominent co-founders',asyn
   expect(container.querySelector('.team-group-title')?.textContent).toBe('Co-founders');
   expect(container.querySelector('.team-group-title--concept')?.textContent).toBe('Concept Developers');
   expect([...container.querySelectorAll('.author-card--founder h3')].map(node=>node.textContent)).toEqual(['Muhammad Mustaqim','Amar Ayache']);
-  expect([...container.querySelectorAll('.author-card:not(.author-card--founder) h3')].map(node=>node.textContent)).toEqual(['Mohamed Hamza','Mithunan Yogeswaran','Coming soon...']);
-  expect(container.querySelectorAll('.author-card')).toHaveLength(5);
+  expect([...container.querySelectorAll('.author-card:not(.author-card--founder):not(.author-card--media) h3')].map(node=>node.textContent)).toEqual(['Mohamed Hamza','Mithunan Yogeswaran','Maro Ikede']);
+  expect(container.querySelector('.team-group-title--media')?.textContent).toBe('Media');
+  expect(container.querySelector('.author-card--media h3')?.textContent).toBe('Omar Fakhreldin');
+  expect(container.querySelectorAll('.author-card')).toHaveLength(6);
   await act(async()=>{
     window.location.hash='';
     window.dispatchEvent(new HashChangeEvent('hashchange'));
