@@ -16,7 +16,7 @@ describe('Landing route migration leaves backend services available', () => {
     const extract=(source:string)=>source.match(/const WORKSPACES = (\[[^\]]+\]);/)?.[1];
     expect(extract(form)).toBeDefined();
     expect(extract(handler)).toBe(extract(form));
-    for(const workspace of ['Traffic Storm','Learn','Games']){
+    for(const workspace of ['Traffic Storm','Algorithm Visualizer','Learn','Games']){
       expect(extract(form)).toContain("'"+workspace+"'");
     }
   });

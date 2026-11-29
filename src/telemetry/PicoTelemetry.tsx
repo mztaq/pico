@@ -16,6 +16,7 @@ const workspaces: Record<string,string> = {
   'Pico | Binary Lab': 'binary',
   'Pico | Traffic Storm': 'traffic',
   'Pico | SQL Playground': 'sql',
+  'Pico | Algorithm Visualizer': 'algorithm',
 };
 
 async function post(path: string, value: unknown) {

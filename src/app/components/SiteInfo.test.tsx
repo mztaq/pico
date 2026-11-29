@@ -99,7 +99,7 @@ it.each([
   expect(document.title).toBe(`Pico | ${title}`);
   expect([...dialog.querySelectorAll('h2')].some(heading => heading.textContent === section)).toBe(true);
   expect(localStorage.getItem('pico.projects.v1')).toBe(savedProjects);
-  expect(dialog.querySelector('time')?.getAttribute('dateTime')).toBe(hash === '/app/ai-usage' ? '2026-11-14' : '2026-11-28');
+  expect(dialog.querySelector('time')?.getAttribute('dateTime')).toBe(hash === '/app/ai-usage' ? '2026-11-14' : hash === '/app/terms' ? '2026-11-28' : '2026-11-29');
   expect(host.querySelector('.pico-home')).not.toBeNull();
 });
 
@@ -107,9 +107,10 @@ it('discloses current workspace analytics and separately submitted reports', asy
   window.history.replaceState(null, '', '/app/privacy');
   await renderApp();
   const page = host.querySelector('.site-info-page')!;
-  expect(page.textContent).toContain('Binary Lab, Traffic Storm and SQL Playground');
+  expect(page.textContent).toContain('Binary Lab, Traffic Storm, SQL Playground and Algorithm Visualizer');
   expect(page.textContent).toContain('Learn and Games do not have separate workspace-time tracking');
   expect(page.textContent).toContain('not database contents, table or field names, imported files, SQL statements or query results');
+  expect(page.textContent).toContain('does not record Algorithm Visualizer array values, selected algorithms or execution results');
   expect(page.textContent).toContain('through Resend');
   expect(page.textContent).toContain('Cloudflare Turnstile');
   expect(page.textContent).toContain('Pico MCP');

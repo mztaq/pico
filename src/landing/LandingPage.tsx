@@ -178,6 +178,7 @@ export default function LandingPage() {
             <div className="lp-feature-category"><h3>Visual tools &amp; games</h3></div>
             <div className="lp-feature-items">
               <a className="lp-feature-item" href="/app/flowchart" aria-label="Open Flowchart Builder in Pico"><span className="lp-feature-item-head"><h4>Flowchart Builder</h4><ArrowRight size={16} aria-hidden="true"/></span><p>Build and run flowcharts.</p></a>
+              <a className="lp-feature-item" href="/app/algorithm" aria-label="Open Algorithm Visualizer in Pico"><span className="lp-feature-item-head"><h4>Algorithm Visualizer</h4><ArrowRight size={16} aria-hidden="true"/></span><p>Visualize sorting, searching and standard algorithms.</p></a>
               <a className="lp-feature-item" href="/app/logic" aria-label="Open Logic Sim in Pico"><span className="lp-feature-item-head"><h4>Logic Sim</h4><ArrowRight size={16} aria-hidden="true"/></span><p>Test logic circuits.</p></a>
               <a className="lp-feature-item" href="/app/games" aria-label="Open Games in Pico"><span className="lp-feature-item-head"><h4>Games</h4><ArrowRight size={16} aria-hidden="true"/></span><p>Explore computer science through games.</p></a>
             </div>
