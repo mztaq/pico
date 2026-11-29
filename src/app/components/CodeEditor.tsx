@@ -13,12 +13,15 @@ import '../styles/editor-folding.css';
 import { pseudoLanguage } from './pseudocodeSyntax';
 import { python } from '@codemirror/lang-python';
 import type { CompilerLanguage } from '../../storage/projects';
+import type { CompiledLanguage } from '../../runtime/compiled/config';
+import { javaSyntax, visualBasicSyntax } from '../../runtime/compiled/syntax';
+type EditorLanguage = CompilerLanguage | CompiledLanguage;
 import { formatPython, formatPseudocode } from '../../language/formatter';
 
 export interface EditorPreferences { autocomplete: boolean; hoverDocs: boolean; fontSize: number; }
 export interface EditorHandle { applySuggestion: (suggestion: Suggestion) => void; focus: () => void; goToLine: (line: number) => void; undo: () => void; redo: () => void; formatCode: () => void; }
 interface CodeEditorProps {
-  language?: CompilerLanguage;
+  language?: EditorLanguage;
   value: string;
   onChange: (value: string) => void;
   preferences: EditorPreferences;
@@ -140,7 +143,7 @@ const indentationGuides = ViewPlugin.fromClass(class {
   }
 }, { decorations: instance => instance.decorations });
 
-function createPreferences(preferences: EditorPreferences, language: CompilerLanguage): Extension[] {
+function createPreferences(preferences: EditorPreferences, language: EditorLanguage): Extension[] {
   const options: Extension[] = [EditorView.theme({ '&': { fontSize: `${preferences.fontSize}px`, '--pico-completion-font-size': `${Math.max(15, Math.min(20, preferences.fontSize - 2))}px` } })];
   if (preferences.autocomplete) {
     options.push(autocompletion({ ...(language === 'pseudocode' ? { override: [completionSource] } : {}), activateOnTyping: true, maxRenderedOptions: 9, defaultKeymap: true }));
@@ -224,7 +227,8 @@ function cambridgeFold(state: EditorState, lineStart: number) {
   return null;
 }
 
-function formatEditor(view: EditorView, language: CompilerLanguage): boolean {
+function formatEditor(view: EditorView, language: EditorLanguage): boolean {
+  if (language !== 'python' && language !== 'pseudocode') return false;
   const source = view.state.doc.toString();
   const formatted = language === 'python' ? formatPython(source) : formatPseudocode(source);
   if (formatted === source) { view.focus(); return true; }
@@ -311,8 +315,8 @@ export const CodeEditor = forwardRef<EditorHandle, CodeEditorProps>(function Cod
         placeholder(emptyEditorHint),
         lineNumbers(), foldGutter(), highlightActiveLineGutter(), highlightActiveLine(), drawSelection(), indentOnInput(), bracketMatching(), closeBrackets(), history(),
         highlightSelectionMatches(), EditorState.tabSize.of(INDENT_WIDTH), indentUnit.of(INDENT_TEXT),
-        ...(language === 'python' ? [python()] : [pseudoLanguage, foldService.of(cambridgeFold)]), indentationGuides,
-        keymap.of([{ key: 'Mod-Shift-f', run: view => formatEditor(view, language) }, { key: 'Enter', run: language === 'python' ? view => acceptCompletion(view) || false : insertCambridgeNewline }, { key: 'Tab', run: handleTab }, { key: 'Shift-Tab', run: indentLess }, { key: 'Mod-g', run: goToLine }, ...foldKeymap, ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...searchKeymap]),
+        ...(language === 'python' ? [python()] : language === 'java' ? [javaSyntax] : language === 'visual-basic' ? [visualBasicSyntax] : [pseudoLanguage, foldService.of(cambridgeFold)]), indentationGuides,
+        keymap.of([{ key: 'Mod-Shift-f', run: view => formatEditor(view, language) }, { key: 'Enter', run: language !== 'pseudocode' ? view => acceptCompletion(view) || false : insertCambridgeNewline }, { key: 'Tab', run: handleTab }, { key: 'Shift-Tab', run: indentLess }, { key: 'Mod-g', run: goToLine }, ...foldKeymap, ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...searchKeymap]),
         palette.current.of(themeExtensions(theme)),
         prefs.current.of(createPreferences(preferences, language)),
         marks.current.of(EditorView.decorations.of(v => buildDecorations(v, currentLine, errorLine))),
@@ -346,5 +350,5 @@ export const CodeEditor = forwardRef<EditorHandle, CodeEditorProps>(function Cod
   useEffect(() => { view.current?.dispatch({ effects: palette.current.reconfigure(themeExtensions(theme)) }); }, [theme]);
   useEffect(() => { view.current?.dispatch({ effects: marks.current.reconfigure(EditorView.decorations.of(v => buildDecorations(v, currentLine, errorLine))) }); }, [currentLine, errorLine]);
 
-  return <div className="code-editor" ref={host} aria-label={language === 'python' ? 'Python editor' : 'Pseudocode editor'} />;
+  return <div className="code-editor" ref={host} aria-label={language === 'python' ? 'Python editor' : language === 'java' ? 'Java editor' : language === 'visual-basic' ? 'Visual Basic editor' : 'Pseudocode editor'} />;
 });

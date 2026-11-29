@@ -1,0 +1,19 @@
+.compiled-app{height:100dvh;display:flex;flex-direction:column;overflow:hidden;color:var(--ds-text);background:var(--bg)}
+.compiled-app .topbar{flex:none;position:relative;z-index:1}
+.compiled-actions{display:flex;align-items:center;gap:8px;padding-right:12px}
+.compiled-actions .toolbar-button{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.compiled-actions .compiled-run{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:650}
+.compiled-workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);flex:1;min-height:0;gap:12px;padding:12px;position:relative;z-index:1}
+.compiled-editor-pane,.compiled-console-pane{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;background:var(--ds-panel);border:1px solid var(--ds-line-strong);border-radius:12px}
+.compiled-pane-heading{min-height:44px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--ds-line)}
+.compiled-pane-heading h1,.compiled-pane-heading h2{font-size:14px;margin:0;font-weight:650}
+.compiled-pane-heading span,.compiled-notice{color:var(--ds-muted);font-size:12px}
+.compiled-editor{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.compiled-editor .code-editor{height:100%;min-height:0;flex:1}
+.compiled-input{padding:12px 14px;border-bottom:1px solid var(--ds-line);display:grid;gap:8px}
+.compiled-input label{font-size:13px;font-weight:600}
+.compiled-input textarea{min-height:82px;resize:vertical;max-height:25vh;background:var(--bg);color:var(--ds-text);border:1px solid var(--ds-line-strong);border-radius:7px;padding:9px;font:14px var(--ds-font-code)}
+.compiled-output{margin:0;flex:1;min-height:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;font:14px/1.6 var(--ds-font-code)}
+.compiled-status{padding:8px 14px;font-size:13px;min-height:32px;color:var(--ds-text)}
+.compiled-notice{padding:10px 14px;margin:0;border-top:1px solid var(--ds-line)}
+@media(max-width:760px){.compiled-workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(220px,1.25fr) minmax(200px,1fr);overflow:auto}.compiled-actions{gap:4px}.compiled-actions .toolbar-button{font-size:12px;padding:5px}.compiled-app .brand-lockup span{display:none}}
