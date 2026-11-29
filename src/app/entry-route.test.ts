@@ -16,6 +16,7 @@ describe('Pico browser and desktop entry routes', () => {
       expect(shouldRenderPicoWorkspace('/app/games', native)).toBe(true);
       expect(shouldRenderPicoWorkspace('/app/games/', native)).toBe(true);
       expect(shouldRenderPicoWorkspace('/app/algorithm', native)).toBe(true);
+      for (const route of ['network','computer-builder','data-structures']) expect(shouldRenderPicoWorkspace('/app/'+route,native)).toBe(true);
     }
   });
 

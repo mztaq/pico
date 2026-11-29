@@ -46,7 +46,7 @@ describe('Visual workspace loading skeletons',()=>{
     }
     const home=new JSDOM(html,{url:'https://picompiler.pages.dev/app',runScripts:'dangerously'}).window.document;
     expect(home.defaultView!.getComputedStyle(home.querySelector('.pico-initial-algorithm-loading')!).display).toBe('none');
-    expect(home.querySelectorAll('.pico-initial-home-loading .pico-initial-home-card')).toHaveLength(9);
+    expect(home.querySelectorAll('.pico-initial-home-loading .pico-initial-home-card')).toHaveLength(12);
     expect(read('src/main.tsx')).toContain("case 'algorithm': return 'Algorithm Visualizer';");
     expect(read('src/main.tsx')).toContain("document.querySelector('.pico-initial-algorithm-loading')?.remove()");
   });
