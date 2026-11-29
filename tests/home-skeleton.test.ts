@@ -19,15 +19,14 @@ describe('Pico workspace-selector home skeleton',()=>{
     expect(loading).toContain('.pico-load-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))');
     expect(boot).toContain('.pico-initial-home-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))');
   });
-  it('keeps five compact visual cards in a single desktop row in every loading stage',()=>{
+  it('keeps three visual cards per desktop row in every loading stage',()=>{
     const home=read('src/styles/home.css');
     const loading=read('src/app/components/workspace-loading.css');
     const boot=read('index.html');
-    expect(home).toMatch(/\.home-group--visual \.home-group-grid\s*\{[^}]*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
-    expect(loading).toContain('.pico-load-home-section--visual .pico-load-home-grid{grid-template-columns:repeat(5,minmax(0,1fr))');
-    expect(boot).toContain('.pico-initial-home-visual .pico-initial-home-cards{grid-template-columns:repeat(5,minmax(0,1fr))');
+    expect(home).toMatch(/\.home-group--visual \.home-group-grid\s*\{[^}]*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+    expect(loading).toContain('.pico-load-home-section--visual .pico-load-home-grid{grid-template-columns:repeat(3,minmax(0,1fr))');
+    expect(boot).toContain('.pico-initial-home-visual .pico-initial-home-cards{grid-template-columns:repeat(3,minmax(0,1fr))');
     for(const css of [home,loading,boot]){
-      expect(css).toMatch(/max-width:\s*1050px/);
       expect(css).toMatch(/max-width:\s*760px/);
       expect(css).toMatch(/max-width:\s*640px/);
     }

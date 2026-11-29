@@ -161,7 +161,7 @@
 .pico-load-home-section-title{width:100px;height:21px}
 .pico-load-home-section-detail{width:205px;height:13px}
 .pico-load-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.pico-load-home-section--visual .pico-load-home-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.pico-load-home-section--visual .pico-load-home-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .pico-load-home-section--visual .pico-load-home-card-stage{height:88px;padding:10px}
 .pico-load-home-section--visual .pico-load-home-card-info{padding:11px 12px 13px;gap:7px}
 .pico-load-home-section--visual .pico-load-home-card-icon{width:26px;height:26px;flex-basis:26px}
@@ -181,9 +181,6 @@
 .pico-load-home-description-short{width:58%}
 .pico-load-home-footer{display:flex;justify-content:center;gap:18px;padding:20px 0;margin-top:16px;border-top:1px solid var(--pico-load-border)}
 .pico-load-home-footer-item{width:80px;height:12px}
-@media(max-width:1050px){
- .pico-load-home-section--visual .pico-load-home-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
 @media(max-width:760px){
  .pico-load-home-section--visual .pico-load-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

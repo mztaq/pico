@@ -134,7 +134,7 @@ body:has(.pico-cookie-banner) .pico-home {
 .pico-home .home-group-label { color: var(--ds-text); font-size: 18px; font-weight: 700; line-height: 1.3; }
 .pico-home .home-group-detail { color: var(--ds-muted); font-size: 12px; font-weight: 400; line-height: 1.4; }
 .home-group-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.home-group--visual .home-group-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.home-group--visual .home-group-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .pico-home .home-group--visual .compiler-choice-stage { height: 88px; padding: 10px; min-width: 0; }
 .pico-home .home-group--visual .compiler-choice-preview { max-width: 100%; min-width: 0; }
 .pico-home .home-group--visual .home-chart-preview { height: 64px; }
@@ -222,9 +222,6 @@ body:has(.pico-cookie-banner) .pico-home {
 .pico-home .site-info-links a { color: var(--ds-muted); font-size: var(--ds-text-sm); }
 .pico-home .site-info-links a:hover { color: var(--ds-text); }
 
-@media (max-width: 1050px) {
-  .home-group--visual .home-group-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 @media (max-width: 760px) {
   .home-group--visual .home-group-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
