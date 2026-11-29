@@ -142,7 +142,6 @@ function BinarySkeleton() {
 function AlgorithmSkeleton() {
   return <div className="pico-load-algorithm">
     <Placeholder className="pico-load-algorithm-title" />
-    <Placeholder className="pico-load-algorithm-description" />
     <div className="pico-load-algorithm-bars">{[36, 58, 44, 76, 49, 65, 32, 54].map((height, index) => <Placeholder key={index} className="pico-load-algorithm-bar" style={{ height: `${height}%` }} />)}</div>
     <div className="pico-load-algorithm-actions"><Placeholder className="pico-load-action" /><Placeholder className="pico-load-action" /></div>
   </div>;
@@ -276,7 +275,7 @@ export function HomeLoading() {
         </div>
         <div className="pico-load-home-groups">
           <HomeSectionSkeleton kind="code" count={2} />
-          <HomeSectionSkeleton kind="visual" count={4} />
+          <HomeSectionSkeleton kind="visual" count={5} />
           <HomeSectionSkeleton kind="data" count={2} />
         </div>
         <div className="pico-load-home-footer"><Placeholder className="pico-load-home-footer-item" /><Placeholder className="pico-load-home-footer-item" /><Placeholder className="pico-load-home-footer-item" /></div>

@@ -24,6 +24,7 @@ const click=async(element:HTMLElement)=>{
   if(chosen==='Logic Sim') await vi.waitFor(()=>expect(container.querySelector('.logic-app')).not.toBeNull());
   if(chosen==='CPU Studio') await vi.waitFor(()=>expect(container.querySelector('.cpu-app')).not.toBeNull());
   if(chosen==='Flowchart Builder') await vi.waitFor(()=>expect(container.querySelector('.flow-builder')).not.toBeNull());
+  if(chosen==='Algorithm Visualizer') await vi.waitFor(()=>expect(container.querySelector('.algorithm-app')).not.toBeNull());
   if(chosen==='Binary Lab') await vi.waitFor(()=>expect(container.querySelector('.binary-app')).not.toBeNull());
 };
 const switchViaHome=async(language:'Python Compiler'|'Pseudocode Compiler')=>{
@@ -51,14 +52,14 @@ it('opens on a themed home screen with all workspace choices',()=>{
   expect(container.textContent).not.toContain('YOUR COMPUTER SCIENCE WORKBENCH');
   expect(container.textContent).not.toContain('What will you build today?');
   expect(container.querySelector('.pico-home')?.getAttribute('data-pico-theme')).toBe('catppuccin-mocha');
-  expect([...container.querySelectorAll('.compiler-choice h2')].map(h=>h.textContent)).toEqual(['Pseudocode Compiler','Python Compiler','Flowchart Builder','Logic Sim','CPU Studio','Traffic Storm','Binary Lab','SQL Playground']);
+  expect([...container.querySelectorAll('.compiler-choice h2')].map(h=>h.textContent)).toEqual(['Pseudocode Compiler','Python Compiler','Algorithm Visualizer','Flowchart Builder','Logic Sim','CPU Studio','Traffic Storm','Binary Lab','SQL Playground']);
   expect(container.querySelector('footer')).toBeNull();
   expect(container.querySelector('nav[aria-label="Pico information"] a[href="/app/team"]')?.textContent).toBe('Pico Team');
   expect(container.querySelector('nav[aria-label="Pico information"] a[href="/app/privacy"]')?.textContent).toBe('Privacy Policy');
   expect(container.querySelector('nav[aria-label="Pico information"] a[href="/app/terms"]')?.textContent).toBe('Terms and Conditions');
   expect(container.querySelector('.compiler-choices .syntax-keyword')).not.toBeNull();
 });
-it('keeps the original Pico logo and all eight initial workspace previews without Quick Launch', async()=>{
+it('keeps the original Pico logo and all nine initial workspace previews without Quick Launch', async()=>{
   const logo=container.querySelector<HTMLAnchorElement>('.home-brand')!;
   expect(logo.getAttribute('href')).toBe('/app');
   expect(logo.querySelector('img')?.getAttribute('src')).toBe('/pico-logo.svg');
@@ -80,7 +81,7 @@ it('keeps the original Pico logo and all eight initial workspace previews withou
   expect(container.querySelector('.home-quick-trigger')).toBeNull();
   await act(async()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true,cancelable:true})));
   expect(container.querySelector('.home-quick-dialog')).toBeNull();
-  expect(container.querySelectorAll('.compiler-choice-stage[data-preview-step="0"]')).toHaveLength(8);
+  expect(container.querySelectorAll('.compiler-choice-stage[data-preview-step="0"]')).toHaveLength(9);
   expect([...container.querySelectorAll('.home-preview-output')].map(node=>node.textContent)).toEqual(['> 42', '> 42', '2 rows returned']);
   expect(container.querySelector('.home-binary-equation')?.textContent).toBe('0010 1010=42=0x2A');
 });
@@ -302,7 +303,24 @@ it('shows a Python tutorial with matching syntax and no rendering loop',async()=
 
 it('shows uncluttered workspace cards without Open labels or preview scrollbars',()=>{
  expect(container.querySelectorAll('.compiler-choice-title > span')).toHaveLength(0);
- expect(container.querySelectorAll('.compiler-choice')).toHaveLength(8);
+ expect(container.querySelectorAll('.compiler-choice')).toHaveLength(9);
+});
+it('opens the Algorithm Visualizer without redundant header labels',async()=>{
+ const choice=[...container.querySelectorAll<HTMLElement>('.compiler-choice')].find(item=>item.querySelector('h2')?.textContent==='Algorithm Visualizer')!;
+ await click(choice);
+ expect(window.location.pathname).toBe('/app/algorithm');
+ expect(document.title).toBe('Pico | Algorithm Visualizer');
+ expect(container.querySelector('.algorithm-heading h1')?.textContent).toBe('Algorithm Visualizer');
+ expect(container.querySelector('.algorithm-app .pico-appbar-sep')).toBeNull();
+ expect(container.querySelector('.algorithm-app .pico-appbar-tool')).toBeNull();
+ expect(container.querySelector('.algorithm-eyebrow')).toBeNull();
+ expect(container.querySelectorAll('.algorithm-bar')).toHaveLength(18);
+ await click(container.querySelector<HTMLElement>('[aria-label="Next step"]')!);
+ expect(container.querySelector('.algorithm-step-count')?.textContent).toContain('Step 2');
+ await click(container.querySelector<HTMLElement>('[aria-label="Previous step"]')!);
+ expect(container.querySelector('.algorithm-step-count')?.textContent).toContain('Step 1');
+ await click(container.querySelector<HTMLElement>('.algorithm-app .pico-brand-home')!);
+ expect(window.location.pathname).toBe('/app');
 });
 it('offers both CPU simulation modes and a guided tutorial',async()=>{
  const cpuChoice=[...container.querySelectorAll<HTMLElement>('.compiler-choice')].find(choice=>choice.querySelector('h2')?.textContent==='CPU Studio');
