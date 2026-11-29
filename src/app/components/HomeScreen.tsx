@@ -200,6 +200,15 @@ export function HomeScreen({ onChoose }: { onChoose: (language: PicoWorkspace) =
               <rect className="home-traffic-load" x="262" y="57" width={57 + step % 5 * 3} height="4" rx="2"/>
             </svg>}
           </WorkspaceChoice>
+          <WorkspaceChoice icon={<Network size={18}/>} title="Network Studio" description="Build networks and trace packet switching." onClick={()=>onChoose('network')}>
+            {step=><div className="compiler-choice-preview" aria-hidden="true" style={{display:'flex',alignItems:'center',justifyContent:'center',gap:8}}>{['PC','Router','Server'].map((name,i)=><span key={name} style={{display:'flex',alignItems:'center',gap:8}}>{i>0&&<span style={{color:'var(--accent)'}}>→</span>}<span style={{border:'1px solid var(--ds-line)',borderRadius:6,padding:7,color:step%3===i?'var(--accent)':undefined}}>{name}</span></span>)}</div>}
+          </WorkspaceChoice>
+          <WorkspaceChoice icon={<Cpu size={18}/>} title="Computer Builder" description="Assemble hardware and explore the boot process." onClick={()=>onChoose('computer-builder')}>
+            {step=><div className="compiler-choice-preview" aria-hidden="true" style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:6,width:'100%'}}>{['CPU','RAM','ROM','SSD','Power','Board'].map((name,i)=><span key={name} style={{border:'1px solid var(--ds-line)',borderRadius:5,padding:5,textAlign:'center',fontSize:11,color:step%6===i?'var(--accent)':undefined}}>{name}</span>)}</div>}
+          </WorkspaceChoice>
+          <WorkspaceChoice icon={<Binary size={18}/>} title="Data Structure Studio" description="Explore arrays, stacks and queues interactively." onClick={()=>onChoose('data-structures')}>
+            {step=><div className="compiler-choice-preview" aria-hidden="true" style={{display:'flex',justifyContent:'center',gap:5}}>{[12,35,8,24,16].map((value,i)=><span key={i} style={{display:'grid',textAlign:'center',gap:4,border:'1px solid var(--ds-line)',borderRadius:6,padding:7,color:step%5===i?'var(--accent)':undefined}}><small>{i+1}</small><strong>{value}</strong></span>)}</div>}
+          </WorkspaceChoice>
         </HomeGroup>
         <HomeGroup label="Data lab" detail="Explore binary and work with structured data" kind="data">
           <WorkspaceChoice icon={<Calculator size={18} />} title="Binary Lab" description="Explore bits, hexadecimal, logical shifts, overflow and two’s complement." onClick={() => onChoose('binary')}>

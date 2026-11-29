@@ -1,7 +1,7 @@
 import './workspace-loading.css';
 import { readSavedTrafficAlias } from '../../traffic/traffic-alias';
 
-export type VisualWorkspace = 'CPU Studio' | 'Logic Sim' | 'Flowchart Builder' | 'Algorithm Visualizer' | 'Binary Lab' | 'Traffic Storm' | 'SQL Playground';
+export type VisualWorkspace = 'Network Studio' | 'Computer Builder' | 'Data Structure Studio' | 'CPU Studio' | 'Logic Sim' | 'Flowchart Builder' | 'Algorithm Visualizer' | 'Binary Lab' | 'Traffic Storm' | 'SQL Playground';
 
 function Placeholder({ className = '', style }: { className?: string; style?: React.CSSProperties }) {
   return <div className={`pico-load-shimmer ${className}`} style={style} />;
@@ -237,7 +237,8 @@ export function WorkspaceLoading({ workspace }: { workspace: VisualWorkspace }) 
     <span className="pico-load-screenreader">Opening {workspace}…</span>
     <div className="pico-load-layout" aria-hidden="true">
       <LoadingTopbar minimal={workspace === 'Algorithm Visualizer'} />
-      {workspace === 'Flowchart Builder' ? <FlowchartSkeleton /> :
+      {workspace === 'Network Studio' || workspace === 'Computer Builder' || workspace === 'Data Structure Studio' ? <div className="pico-load-cs-lab"><div className="pico-load-cs-board"><Placeholder className="pico-load-section-title"/><div className="pico-load-cs-nodes">{Array.from({length:6},(_,i)=><Placeholder key={i}/>)}</div></div><div className="pico-load-cs-inspector"><Placeholder className="pico-load-section-title"/>{Array.from({length:6},(_,i)=><Placeholder className="pico-load-inspector-field" key={i}/>)}</div></div> :
+       workspace === 'Flowchart Builder' ? <FlowchartSkeleton /> :
        workspace === 'Algorithm Visualizer' ? <AlgorithmSkeleton /> :
        workspace === 'Logic Sim' ? <LogicSkeleton /> :
        workspace === 'CPU Studio' ? <CpuSkeleton /> :
@@ -295,7 +296,7 @@ export function HomeLoading() {
         </div>
         <div className="pico-load-home-groups">
           <HomeSectionSkeleton kind="code" count={2} />
-          <HomeSectionSkeleton kind="visual" count={5} />
+          <HomeSectionSkeleton kind="visual" count={8} />
           <HomeSectionSkeleton kind="data" count={2} />
         </div>
         <div className="pico-load-home-footer"><Placeholder className="pico-load-home-footer-item" /><Placeholder className="pico-load-home-footer-item" /><Placeholder className="pico-load-home-footer-item" /></div>
