@@ -97,7 +97,7 @@ function Privacy() {
       <p>Browser storage saves projects, settings and consent choices. Cloudflare hosts Pico and Google Fonts serves some typography; those providers may process connection information.</p>
     </Section>
     <Section title="Optional data">
-      <p>If you opt in, analytics records browser information, visits and time spent in Pseudocode Compiler, Python Compiler, Flowchart Builder, Logic Sim, CPU Studio, Binary Lab, Traffic Storm, SQL Playground and Algorithm Visualizer. Learn and Games do not have separate workspace-time tracking. Optional preferences store selected settings. A random browser identifier links those records; neither option is required.</p>
+      <p>If you opt in, analytics records browser information, visits and time spent in Pseudocode Compiler, Python Compiler, Flowchart Builder, Logic Sim, CPU Studio, Binary Lab, Traffic Storm, SQL Playground and Algorithm Visualizer. Learn, Games, Network Studio, Computer Builder and Data Structure Studio do not have separate workspace-time tracking. The three new simulations run locally and do not upload their inputs or results. Optional preferences store selected settings. A random browser identifier links those records; neither option is required.</p>
     </Section>
     <Section title="Reports and integrations">
       <p>When you submit a report, its type, workspace, description, optional email address and screenshots are sent to the Pico team through Resend. Cloudflare Turnstile verifies submissions and security controls help prevent abuse. Reports are separate from optional analytics. Avoid including passwords or other sensitive information.</p>

@@ -23,9 +23,9 @@
 
 ## From one editor to a learning platform
 
-Pico started in October 2026 when we needed a better way to practise our computer science specification. What began as a pseudocode editor grew into **nine interactive workspaces**, a learning area, a game, and tools that AI assistants can use.
+Pico started in October 2026 when we needed a better way to practise our computer science specification. What began as a pseudocode editor grew into **twelve interactive workspaces**, a learning area, a game, and tools that AI assistants can use.
 
-## Nine workspaces
+## Twelve workspaces
 
 | Workspace | Try it for |
 | --- | --- |
@@ -37,6 +37,9 @@ Pico started in October 2026 when we needed a better way to practise our compute
 | [CPU Studio](https://picompiler.pages.dev/app/cpu) | Step through fetch, decode and execute with visual CPU components. |
 | [Binary Lab](https://picompiler.pages.dev/app/binary) | Explore bits, hex, shifts, overflow and two's complement. |
 | [Traffic Storm](https://picompiler.pages.dev/app/traffic) | Change botnet size, proxies and servers in a network-traffic simulation. |
+| [Network Studio](https://picompiler.pages.dev/app/network) | Build a simulated network, inspect device addresses and trace packet switching. |
+| [Computer Builder](https://picompiler.pages.dev/app/computer-builder) | Assemble example hardware, check compatibility and simulate startup and volatile memory. |
+| [Data Structure Studio](https://picompiler.pages.dev/app/data-structures) | Read, write and traverse 1D and 2D arrays, plus stack and queue extensions. |
 | [SQL Playground](https://picompiler.pages.dev/app/sql) | Create local SQLite databases, import CSV files and run SQL queries. |
 
 Also inside Pico: **[Learn](https://picompiler.pages.dev/app/learn)** for topic practice and progress, and **[Blackout Protocol](https://picompiler.pages.dev/app/game/blackout-protocol)**, a 3D data-centre game with attack and defence modes.
