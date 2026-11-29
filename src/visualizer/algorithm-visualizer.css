@@ -39,9 +39,6 @@
 .algorithm-step-buttons > button:not(.algorithm-play) { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); color: var(--text); cursor: pointer; }
 .algorithm-step-buttons button:disabled { opacity: .4; cursor: not-allowed; }
 .algorithm-play { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 8px; padding: 0 18px; background: var(--accent); color: var(--on-accent, white); font: 750 12px var(--font-ui); cursor: pointer; }
-.algorithm-speed { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 11px; font-weight: 650; }
-.algorithm-speed input { width: 100px; accent-color: var(--accent); }
-.algorithm-speed span { width: 40px; }
 .algorithm-explainer { display: flex; align-items: center; justify-content: space-between; gap: 28px; margin-top: 14px; padding: 20px 22px; }
 .algorithm-explainer h2 { margin: 6px 0; font-size: 17px; letter-spacing: -.02em; }
 .algorithm-explainer p { max-width: 520px; font-size: 13px; }

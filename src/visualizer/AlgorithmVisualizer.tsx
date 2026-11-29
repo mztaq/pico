@@ -5,7 +5,7 @@ import { loadSettings } from '../storage/settings';
 import { cssVariables, getTheme, contrastRatio } from '../app/themes';
 import { WorkspaceFluidBackground } from '../app/components/WorkspaceFluidBackground';
 import { HighlightedCode } from '../app/components/HighlightedCode';
-import { ALGORITHM_INFO, createVisualizationFrames, createRandomValues, recommendedPlaybackSpeed, playbackForSize, type AlgorithmId } from './sorting';
+import { ALGORITHM_INFO, createVisualizationFrames, createRandomValues, ARRAY_SIZES, playbackForSize, type AlgorithmId } from './sorting';
 import './algorithm-visualizer.css';
 
 export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
@@ -15,12 +15,11 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
   const [target, setTarget] = useState(50);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(() => recommendedPlaybackSpeed(values.length));
   const [sound, setSound] = useState(soundEnabled);
   const lastAudioTime = useRef(-Infinity);
   const isSort = algorithm === 'bubble' || algorithm === 'selection' || algorithm === 'insertion';
   const frames = useMemo(() => createVisualizationFrames(values, algorithm, target), [values, algorithm, target]);
-  const { interval, batch, motion } = playbackForSize(values.length, speed, frames.length);
+  const { interval, batch, motion } = playbackForSize(values.length, frames.length);
   const frame = frames[Math.min(step, frames.length - 1)]!;
   const done = step === frames.length - 1;
   const lastTrace = useRef({ frames, step });
@@ -82,7 +81,7 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
   }, [playing, step, frames.length, interval, batch, done]);
 
   function reset(nextValues = values) { setPlaying(false); setValues(nextValues); setStep(0); }
-  function changeSize(size: number) { reset(createRandomValues(size)); setSpeed(recommendedPlaybackSpeed(size)); }
+  function changeSize(size: number) { reset(createRandomValues(size)); }
   function togglePlayback() { if (!playing) enableAudio(); if (done) { setStep(0); setPlaying(true); } else setPlaying(value => !value); }
   function advance(amount: number) { enableAudio(); setPlaying(false); setStep(current => Math.max(0, Math.min(current + amount, frames.length - 1))); }
 
@@ -109,7 +108,7 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
             </optgroup>
           </select></label>
           {(algorithm === 'linear-search' || algorithm === 'count') && <label className="algorithm-select-label algorithm-target-label">{algorithm === 'linear-search' ? 'Search for' : 'Count values at least'}<input aria-label={algorithm === 'linear-search' ? 'Search target' : 'Count threshold'} type="number" min="10" max="99" value={target} onChange={event => setTarget(Math.max(10, Math.min(99, Number(event.target.value) || 10)))}/></label>}
-          <label className="algorithm-select-label algorithm-size-label"><select aria-label="Array size" value={values.length} onChange={event => changeSize(Number(event.target.value))}>{[8, 18, 32, 48, 64, 96, 128, 192, 256].map(size => <option key={size} value={size}>{size} bars</option>)}</select></label>
+          <label className="algorithm-select-label algorithm-size-label"><select aria-label="Array size" value={values.length} onChange={event => changeSize(Number(event.target.value))}>{ARRAY_SIZES.map(size => <option key={size} value={size}>{size} bars</option>)}</select></label>
           <div className="algorithm-toolbar-actions"><button type="button" className="algorithm-quiet-button" onClick={() => reset(createRandomValues(values.length))}><Shuffle size={15}/> New values</button><button type="button" className="algorithm-quiet-button" onClick={() => reset()}><RotateCcw size={15}/> Reset</button></div>
         </div>
         <div className="algorithm-chart" role="img" aria-label={`Array values: ${frame.values.join(', ')}. Step ${step + 1} of ${frames.length}. ${frame.label}`}>
@@ -122,7 +121,7 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
         <div className="algorithm-caption" aria-live={playing ? "off" : "polite"}><span className="algorithm-step-count">Step {step + 1}<span>/ {frames.length}</span></span><p>{done && <Check size={16}/>} {frame.label}</p></div>
         {frame.variables.length > 0 && <div className="algorithm-variables" aria-label="Current variable values">{frame.variables.map(variable => <code key={variable}>{variable}</code>)}</div>}
         <div className="algorithm-progress"><div style={{ width: `${step / Math.max(1, frames.length - 1) * 100}%` }}/></div>
-        <div className="algorithm-controls"><div className="algorithm-step-buttons"><button type="button" aria-label="Previous step" disabled={step === 0} onClick={() => advance(-1)}><ChevronLeft size={16}/> Back</button><button type="button" className="algorithm-play" onClick={togglePlayback}>{playing ? <Pause size={16} fill="currentColor"/> : <Play size={16} fill="currentColor"/>}{playing ? 'Pause' : done ? 'Run again' : step ? 'Resume' : 'Run'}</button><button type="button" aria-label="Next step" disabled={done} onClick={() => advance(1)}><ChevronRight size={16}/> Step</button></div><label className="algorithm-speed">Speed <input aria-label="Animation speed" type="range" min="1" max="5" value={speed} onChange={event => setSpeed(Number(event.target.value))}/><span>{['Slow','Steady', 'Normal','Fast','Max'][speed - 1]}</span></label><button type="button" className="algorithm-quiet-button algorithm-sound" title={sound ? "Mute sound" : "Enable sound"} aria-label={sound ? 'Mute sound' : 'Enable sound'} aria-pressed={sound} onClick={() => setSoundEnabled(!sound)}>{sound ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button></div>
+        <div className="algorithm-controls"><div className="algorithm-step-buttons"><button type="button" aria-label="Previous step" disabled={step === 0} onClick={() => advance(-1)}><ChevronLeft size={16}/> Back</button><button type="button" className="algorithm-play" onClick={togglePlayback}>{playing ? <Pause size={16} fill="currentColor"/> : <Play size={16} fill="currentColor"/>}{playing ? 'Pause' : done ? 'Run again' : step ? 'Resume' : 'Run'}</button><button type="button" aria-label="Next step" disabled={done} onClick={() => advance(1)}><ChevronRight size={16}/> Step</button></div><button type="button" className="algorithm-quiet-button algorithm-sound" title={sound ? "Mute sound" : "Enable sound"} aria-label={sound ? 'Mute sound' : 'Enable sound'} aria-pressed={sound} onClick={() => setSoundEnabled(!sound)}>{sound ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button></div>
       </section>
       <section className="algorithm-explainer"><div className="algorithm-explainer-copy"><h2>{ALGORITHM_INFO[algorithm].name}</h2><p>{ALGORITHM_INFO[algorithm].description}</p>{isSort && <div className="algorithm-metrics"><div><span>Comparisons</span><strong>{metrics.comparisons}</strong></div><div><span>{algorithm === 'insertion' ? 'Moves' : 'Swaps'}</span><strong>{metrics.moves}</strong></div></div>}<pre className="algorithm-code" aria-label={`${ALGORITHM_INFO[algorithm].name} Python example`}><HighlightedCode language="python" code={ALGORITHM_INFO[algorithm].python}/></pre></div><div className="algorithm-complexity"><strong aria-label="Algorithm complexity">{ALGORITHM_INFO[algorithm].complexity}</strong></div></section></div>
     </div>

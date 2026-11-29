@@ -172,29 +172,22 @@ export function createVisualizationFrames(input: readonly number[], algorithm: A
   return frames;
 }
 
-export const PLAYBACK_SPEEDS = [
-  { interval: 800, batch: 1, motion: 260 },
-  { interval: 400, batch: 1, motion: 240 },
-  { interval: 180, batch: 1, motion: 150 },
-  { interval: 32, batch: 4, motion: 60 },
-  { interval: 16, batch: 64, motion: 48 },
-] as const;
+export const ARRAY_SIZES = [8, 18, 32, 48, 64, 96, 128, 256] as const;
 
-/** Size-aware defaults: small arrays remain readable, large arrays start at Max. */
-export function recommendedPlaybackSpeed(size: number): number {
-  if (size >= 96) return 5;
-  if (size >= 48) return 4;
-  if (size >= 18) return 3;
-  return 2;
-}
+/** Automatic playback, scaled to the amount of work and the number of bars.
+ * Large arrays batch intermediate frames; manual stepping always advances one.
+ */
+export function playbackForSize(size: number, frameCount: number) {
+  const preset = size >= 256 ? { interval: 16, batch: 256, motion: 48 }
+    : size >= 128 ? { interval: 16, batch: 80, motion: 48 }
+    : size >= 96 ? { interval: 24, batch: 16, motion: 60 }
+    : size >= 64 ? { interval: 32, batch: 8, motion: 64 }
+    : size >= 48 ? { interval: 45, batch: 4, motion: 75 }
+    : size >= 32 ? { interval: 90, batch: 2, motion: 100 }
+    : size >= 18 ? { interval: 150, batch: 1, motion: 120 }
+    : { interval: 280, batch: 1, motion: 220 };
 
-/** Batch more work only when there are enough bars and steps. */
-export function playbackForSize(size: number, speed: number, frameCount: number) {
-  const preset = PLAYBACK_SPEEDS[Math.max(0, Math.min(4, Math.round(speed) - 1))]!;
-  if (speed <= 3) return preset;
-  const sizeLimit = size >= 256 ? 64 : size >= 192 ? 32 : size >= 128 ? 16 : size >= 96 ? 8 : size >= 48 ? 4 : size >= 32 ? 2 : 1;
-  const batch = Math.max(1, Math.min(preset.batch, sizeLimit, Math.floor(frameCount / 90)));
-  const interval = size < 32 ? (speed === 5 ? 100 : 130) : size < 48 ? (speed === 5 ? 60 : 100) : size < 96 ? (speed === 5 ? 28 : 50) : preset.interval;
-  const motion = batch === 1 ? Math.max(45, Math.round(interval * .8)) : Math.max(preset.motion, interval);
-  return { interval, batch, motion };
+  // Preserve at least 90 visual updates on long traces, and every frame on short
+  // traces such as searches that finish after just a handful of comparisons.
+  return { ...preset, batch: Math.max(1, Math.min(preset.batch, Math.floor(frameCount / 90))) };
 }

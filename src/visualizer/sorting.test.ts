@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createAlgorithmFrames, createSortFrames, createVisualizationFrames, PLAYBACK_SPEEDS, recommendedPlaybackSpeed, playbackForSize, type SortAlgorithm } from './sorting';
+import { createAlgorithmFrames, createSortFrames, createVisualizationFrames, ARRAY_SIZES, playbackForSize, type SortAlgorithm } from './sorting';
 
 describe('animated sorting identities', () => {
   const input = [73, 12, 44, 12, 99, 22];
@@ -48,22 +48,31 @@ describe('large animated arrays and turbo playback', () => {
   });
 
   it('batches turbo steps while keeping nonzero motion duration', () => {
-    const max = PLAYBACK_SPEEDS[4];
-    expect(max.batch / max.interval * 1000).toBeGreaterThan(1000);
+    const max = playbackForSize(256, 48000);
+    expect(max.batch / max.interval * 1000).toBe(16000);
     expect(max.motion).toBeGreaterThan(max.interval);
-    expect(PLAYBACK_SPEEDS[0].batch).toBe(1);
+    expect(playbackForSize(8, 44).batch).toBe(1);
   });
 });
 
-describe('adaptive playback', () => {
-  it('selects Max automatically from 96 bars upwards', () => {
-    expect([8, 18, 48, 64, 96, 128, 192, 256].map(recommendedPlaybackSpeed)).toEqual([2, 3, 4, 4, 5, 5, 5, 5]);
+describe('automatic playback', () => {
+  it('offers 128 and 256 as the two largest array sizes', () => {
+    expect(ARRAY_SIZES.slice(-2)).toEqual([128, 256]);
+    expect(ARRAY_SIZES).not.toContain(192);
   });
-  it('does not jump through small arrays even at Max', () => {
-    expect(playbackForSize(8, 5, 44).batch).toBe(1);
-    expect(playbackForSize(8, 5, 44).interval).toBeGreaterThanOrEqual(100);
-    expect(playbackForSize(96, 5, 6000).batch).toBe(8);
-    expect(playbackForSize(256, 5, 48000).batch).toBe(64);
-    expect(playbackForSize(256, 5, 257).batch).toBeLessThanOrEqual(2);
+  it('uses progressively faster playback as arrays grow', () => {
+    const rates = ARRAY_SIZES.map(size => {
+      const { interval, batch } = playbackForSize(size, 48000);
+      return batch / interval;
+    });
+    expect(rates.every((rate, index) => index === 0 || rate > rates[index - 1]!)).toBe(true);
+    expect(playbackForSize(96, 6000).interval).toBeGreaterThan(16);
+    expect(playbackForSize(128, 12000).interval).toBe(16);
+    expect(playbackForSize(256, 48000).batch).toBe(256);
+  });
+  it('keeps short traces readable rather than skipping to completion', () => {
+    expect(playbackForSize(8, 44).batch).toBe(1);
+    expect(playbackForSize(256, 257).batch).toBeLessThanOrEqual(2);
+    expect(playbackForSize(256, 20).batch).toBe(1);
   });
 });

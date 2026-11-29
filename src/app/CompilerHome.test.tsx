@@ -319,7 +319,8 @@ it('opens the Algorithm Visualizer without redundant header labels',async()=>{
  const size = container.querySelector<HTMLSelectElement>('[aria-label="Array size"]')!;
  await act(async()=>{size.value='96';size.dispatchEvent(new Event('change',{bubbles:true}));});
  expect(container.querySelectorAll('.algorithm-bar')).toHaveLength(96);
- expect(container.querySelector<HTMLInputElement>('[aria-label="Animation speed"]')?.value).toBe('5');
+ expect(container.querySelector('[aria-label="Animation speed"]')).toBeNull();
+ expect([...size.options].slice(-2).map(option => option.value)).toEqual(['128', '256']);
  await click(container.querySelector<HTMLElement>('[aria-label="Next step"]')!);
  expect(container.querySelector('.algorithm-step-count')?.textContent).toContain('Step 2');
  await click(container.querySelector<HTMLElement>('[aria-label="Previous step"]')!);
