@@ -48,6 +48,8 @@ const isHomePage = (window.location.pathname === '/' || window.location.pathname
 // Direct workspace paths and legacy query links share the same loading skeleton.
 function directVisualWorkspace(pathname: string, search: string): VisualWorkspace | null {
   switch (workspaceFromLocation(pathname, search)) {
+    case 'java': return 'Java Compiler';
+    case 'visual-basic': return 'Visual Basic Compiler';
     case 'flowchart': return 'Flowchart Builder';
     case 'algorithm': return 'Algorithm Visualizer';
     case 'logic': return 'Logic Sim';

@@ -139,6 +139,12 @@ export function HomeScreen({ onChoose }: { onChoose: (language: PicoWorkspace) =
           <WorkspaceChoice icon={<Code2 size={18} />} previewInterval={350} title="Python Compiler" description="Run Python with interactive input and debugging." onClick={() => onChoose('python')}>
             {step => <pre className="compiler-choice-preview home-code-live" aria-hidden="true"><HighlightedCode language="python" code={'total = 6 * 7\nprint(total)'} /><span className="home-preview-output" data-running={step % 4 === 1}>{step % 4 === 1 ? 'Running…' : '> ' + (6 * 7)}</span></pre>}
           </WorkspaceChoice>
+          <WorkspaceChoice icon={<Code2 size={18} />} title="Java Compiler" description="Compile and run Java console programs." onClick={() => onChoose('java')}>
+            {() => <pre className="compiler-choice-preview home-code-live"><code><span className="syntax-keyword">int</span> total = <span className="syntax-number">6</span> * <span className="syntax-number">7</span>;{'\n'}System.out.println(total);</code><span className="home-preview-output">&gt; 42</span></pre>}
+          </WorkspaceChoice>
+          <WorkspaceChoice icon={<Code2 size={18} />} title="Visual Basic Compiler" description="Compile and run Visual Basic .NET console programs." onClick={() => onChoose('visual-basic')}>
+            {() => <pre className="compiler-choice-preview home-code-live"><code><span className="syntax-keyword">Dim</span> total <span className="syntax-keyword">As Integer</span> = <span className="syntax-number">6</span> * <span className="syntax-number">7</span>{'\n'}Console.WriteLine(total)</code><span className="home-preview-output">&gt; 42</span></pre>}
+          </WorkspaceChoice>
         </HomeGroup>
         <HomeGroup label="Visual labs" detail="Build and explore interactive models" kind="visual">
           <WorkspaceChoice icon={<Activity size={18} />} title="Algorithm Visualizer" description="Trace sorting, searching and list-processing algorithms." onClick={() => onChoose('algorithm')}>

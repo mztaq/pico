@@ -1,7 +1,7 @@
 import './workspace-loading.css';
 import { readSavedTrafficAlias } from '../../traffic/traffic-alias';
 
-export type VisualWorkspace = 'CPU Studio' | 'Logic Sim' | 'Flowchart Builder' | 'Algorithm Visualizer' | 'Binary Lab' | 'Traffic Storm' | 'SQL Playground';
+export type VisualWorkspace = 'Java Compiler' | 'Visual Basic Compiler' | 'CPU Studio' | 'Logic Sim' | 'Flowchart Builder' | 'Algorithm Visualizer' | 'Binary Lab' | 'Traffic Storm' | 'SQL Playground';
 
 function Placeholder({ className = '', style }: { className?: string; style?: React.CSSProperties }) {
   return <div className={`pico-load-shimmer ${className}`} style={style} />;
@@ -237,7 +237,8 @@ export function WorkspaceLoading({ workspace }: { workspace: VisualWorkspace }) 
     <span className="pico-load-screenreader">Opening {workspace}…</span>
     <div className="pico-load-layout" aria-hidden="true">
       <LoadingTopbar minimal={workspace === 'Algorithm Visualizer'} />
-      {workspace === 'Flowchart Builder' ? <FlowchartSkeleton /> :
+      {workspace === 'Java Compiler' || workspace === 'Visual Basic Compiler' ? <div className="pico-load-compiled-grid"><div><Placeholder className="pico-load-section-title"/>{Array.from({length:8},(_,index)=><Placeholder key={index} className="pico-load-compiled-line" style={{width: (index % 3 + 4) * 10 + '%'}}/>)}</div><div><Placeholder className="pico-load-section-title"/><Placeholder className="pico-load-compiled-input"/></div></div> :
+       workspace === 'Flowchart Builder' ? <FlowchartSkeleton /> :
        workspace === 'Algorithm Visualizer' ? <AlgorithmSkeleton /> :
        workspace === 'Logic Sim' ? <LogicSkeleton /> :
        workspace === 'CPU Studio' ? <CpuSkeleton /> :
@@ -294,7 +295,7 @@ export function HomeLoading() {
           <Placeholder className="pico-load-home-tech" />
         </div>
         <div className="pico-load-home-groups">
-          <HomeSectionSkeleton kind="code" count={2} />
+          <HomeSectionSkeleton kind="code" count={4} />
           <HomeSectionSkeleton kind="visual" count={5} />
           <HomeSectionSkeleton kind="data" count={2} />
         </div>
