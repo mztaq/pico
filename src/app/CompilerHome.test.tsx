@@ -311,6 +311,11 @@ it('opens the Algorithm Visualizer without redundant header labels',async()=>{
  expect(window.location.pathname).toBe('/app/algorithm');
  expect(document.title).toBe('Pico | Algorithm Visualizer');
  expect(container.querySelector('.algorithm-heading')).toBeNull();
+ expect(container.querySelector('.algorithm-status')).toBeNull();
+ expect(container.querySelector('.algorithm-progress')).toBeNull();
+ expect(container.querySelector('.algorithm-step-count')).toBeNull();
+ expect(container.querySelector('.algorithm-legend')).toBeNull();
+ expect(container.querySelector('.algorithm-complexity')).toBeNull();
  expect(container.querySelector('.algorithm-toolbar .algorithm-play')).not.toBeNull();
  expect(container.querySelector('.algorithm-step-message')).toBeNull();
  expect(container.querySelector('.algorithm-app .pico-appbar-sep')).toBeNull();
@@ -329,7 +334,7 @@ it('opens the Algorithm Visualizer without redundant header labels',async()=>{
  expect(container.querySelector('[aria-label="Animation speed"]')).toBeNull();
  expect([...size.options].slice(-2).map(option => option.value)).toEqual(['128', '256']);
  await click(container.querySelector<HTMLElement>('[aria-label="Next step"]')!);
- expect(container.querySelector('.algorithm-step-count')?.textContent).toContain('Step 2');
+ expect(container.querySelector('.algorithm-chart')?.getAttribute('aria-label')).toContain('Step 2 of');
  expect(container.querySelector('.algorithm-step-message')?.textContent).toContain('Compare');
  expect(container.querySelector('.algorithm-code-line.is-active')).not.toBeNull();
  await click(container.querySelector<HTMLElement>('.algorithm-play')!);
@@ -338,7 +343,8 @@ it('opens the Algorithm Visualizer without redundant header labels',async()=>{
  await click(container.querySelector<HTMLElement>('[aria-label="Reset"]')!);
  await click(container.querySelector<HTMLElement>('[aria-label="Next step"]')!);
  await click(container.querySelector<HTMLElement>('[aria-label="Previous step"]')!);
- expect(container.querySelector('.algorithm-step-count')?.textContent).toContain('Step 1');
+ expect(container.querySelector('.algorithm-chart')?.getAttribute('aria-label')).toContain('Step 1 of');
+ expect(container.querySelector<HTMLButtonElement>('[aria-label="Previous step"]')?.disabled).toBe(true);
  await click(container.querySelector<HTMLElement>('.algorithm-app .pico-brand-home')!);
  expect(window.location.pathname).toBe('/app');
 });

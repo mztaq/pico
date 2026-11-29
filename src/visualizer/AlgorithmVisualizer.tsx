@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Shuffle, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Shuffle, Volume2, VolumeX } from 'lucide-react';
 import { soundEnabled, setSoundEnabled, onSoundChange, prepareAlgorithmAudio, playAlgorithmTone, playCue } from '../app/sound';
 import { loadSettings } from '../storage/settings';
 import { cssVariables, getTheme, contrastRatio } from '../app/themes';
@@ -45,7 +45,6 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
   const frame = frames[Math.min(step, frames.length - 1)]!;
   const done = step >= frames.length - 1;
   const info = ALGORITHM_INFO[algorithm];
-  const progress = Math.min(100, Math.round(step / Math.max(1, frames.length - 1) * 100));
   const lastTrace = useRef({ frames, step });
   const totals = useMemo(() => {
     const comparisons = new Uint32Array(frames.length);
@@ -160,14 +159,8 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
             <div className="algorithm-chart" role="img" aria-label={`Array values: ${frame.values.join(', ')}. Step ${step + 1} of ${frames.length}.${manual ? ' ' + frame.label : ''}`}>
               <AlgorithmBars frame={frame} theme={theme} trace={frames} duration={playing ? motion : 180} complete={done && isSort}/>
               {values.length <= 32 && <div className="algorithm-indexes" aria-hidden="true">{Array.from(frame.values, (_, index) => <span key={index}>{index + 1}</span>)}</div>}
-              <div className="algorithm-legend"><span><i className="legend-active"/>Active</span>{isSort && <span><i className="legend-move"/>Moving</span>}<span><i className="legend-sorted"/>{isSort ? 'Sorted' : 'Marked'}</span></div>
             </div>
             {manual && <div className="algorithm-step-message" aria-live="polite">{frame.label}</div>}
-            <div className="algorithm-status">
-              <span className="algorithm-step-count">Step {Math.min(step + 1, frames.length)} / {frames.length}</span>
-              <div className="algorithm-progress" role="progressbar" aria-label="Execution progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><div style={{ width: `${progress}%` }}/></div>
-              <span className="algorithm-status-result">{done && <Check size={15}/>} {done ? 'Complete' : `${progress}%`}</span>
-            </div>
           </section>
           <section className="algorithm-explainer" aria-label="Algorithm reference">
             <h2>{info.name}</h2>
@@ -175,7 +168,6 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
             {isSort && <div className="algorithm-metrics"><span><strong>{metrics.comparisons.toLocaleString('en-US')}</strong> comparisons</span><span><strong>{metrics.moves.toLocaleString('en-US')}</strong> {algorithm === 'insertion' ? 'moves' : 'swaps'}</span></div>}
             {frame.variables.length > 0 && <div className="algorithm-variables" aria-label="Current variable values">{frame.variables.map(variable => <code key={variable}>{variable}</code>)}</div>}
             <AlgorithmCode code={info.python} activeLines={frame.codeLines ?? EMPTY_LINES} name={info.name}/>
-            <div className="algorithm-complexity" aria-label="Algorithm complexity">{info.complexity}</div>
           </section>
         </div>
       </div>

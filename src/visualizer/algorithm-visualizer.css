@@ -31,19 +31,7 @@
 .algorithm-bars canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .algorithm-indexes { display: flex; padding: 6px 0 0; color: var(--ds-muted); font: 11px var(--ds-font-code); text-align: center; }
 .algorithm-indexes span { flex: 1; min-width: 0; }
-.algorithm-legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding: 8px 0 2px; color: var(--ds-muted); font-size: 11px; }
-.algorithm-legend span { display: inline-flex; align-items: center; gap: 5px; }
-.algorithm-legend i { width: 8px; height: 8px; border-radius: 2px; }
-.algorithm-legend .legend-active { background: #d8a047; }
-.algorithm-legend .legend-move { background: var(--accent); }
-.algorithm-legend .legend-sorted { background: #23966f; }
 .algorithm-step-message { padding: 10px 14px; color: var(--ds-text); font-size: 16px; font-weight: 600; line-height: 1.45; }
-.algorithm-status { display: flex; align-items: center; gap: 14px; min-height: 36px; padding: 8px 12px; border-top: 1px solid var(--ds-line); color: var(--ds-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.algorithm-step-count, .algorithm-status-result { flex: 0 0 auto; white-space: nowrap; }
-.algorithm-status-result { display: flex; align-items: center; gap: 4px; min-width: 42px; justify-content: flex-end; }
-.algorithm-status-result svg { color: #23966f; }
-.algorithm-progress { flex: 1 1 auto; min-width: 20px; height: 3px; border-radius: 2px; overflow: hidden; background: var(--ds-line); }
-.algorithm-progress > div { height: 100%; background: var(--accent); }
 .algorithm-explainer { display: flex; flex-direction: column; gap: 12px; align-items: stretch; padding: 18px; }
 .algorithm-explainer h2 { margin: 0; font-size: 21px; letter-spacing: -.02em; line-height: 1.3; }
 .algorithm-explainer p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ds-muted); }
@@ -55,7 +43,6 @@
 .algorithm-code > code.highlighted-code { display: block; min-width: 100%; width: max-content; font: inherit; white-space: pre; }
 .algorithm-code > code > .algorithm-code-line { display: block; min-width: 100%; min-height: 1.8em; padding: 0 12px; border-left: 2px solid transparent; white-space: pre; }
 .algorithm-code-line.is-active { background: color-mix(in srgb, var(--accent) 17%, transparent); border-left-color: var(--accent); }
-.algorithm-complexity { color: var(--ds-muted); font-size: 13px; }
 .algorithm-app :is(button,select,input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .algorithm-home-preview { display: flex; align-items: end; justify-content: center; gap: 8px; padding: 10px 20px; }
 .algorithm-home-preview i { width: 7%; border-radius: 5px 5px 2px 2px; background: var(--accent); opacity: .75; transition: height .24s ease; }
