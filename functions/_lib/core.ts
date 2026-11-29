@@ -5,6 +5,10 @@ export interface Env {
   BUG_REPORT_TO?: string;
   TURNSTILE_SITE_KEY?: string;
   TURNSTILE_SECRET_KEY?: string;
+  PISTON_EXECUTE_URL?: string;
+  PISTON_API_TOKEN?: string;
+  PISTON_JAVA_VERSION?: string;
+  PISTON_VB_VERSION?: string;
 }
 export interface Context {
   request: Request;

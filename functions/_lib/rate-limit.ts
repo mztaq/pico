@@ -7,7 +7,7 @@ import {fail, now, type Context} from './core';
  */
 export async function rateLimit(
   ctx: Context,
-  action: 'cookies' | 'usage' | 'preferences' | 'bug-report',
+  action: 'cookies' | 'usage' | 'preferences' | 'bug-report' | 'compile',
   maxRequests: number,
 ): Promise<Response | null> {
   const secret = ctx.env.RATE_LIMIT_SECRET;
