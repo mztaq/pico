@@ -86,7 +86,8 @@ it('keeps the original Pico logo and all nine initial workspace previews without
   expect(container.querySelector('.home-binary-equation')?.textContent).toBe('0010 1010=42=0x2A');
 });
 it('shows only the eleven technology logos in a seamless carousel without playback buttons',()=>{
-  const cycle = container.querySelector('.home-tech-cycle');
+  const cycle = container.querySelector('.home-hero .home-tech-cycle');
+  expect(container.querySelectorAll('.home-tech-cycle')).toHaveLength(1);
   expect(cycle).not.toBeNull();
   const expected = ["Cloudflare","GitHub","Resend","UptimeRobot","WebAssembly","WebGL","Three.js","Electron","CodeMirror","SQLite","MCP"];
   const strips = [...cycle!.querySelectorAll('.home-tech-strip')];

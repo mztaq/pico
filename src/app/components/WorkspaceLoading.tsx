@@ -290,6 +290,8 @@ export function HomeLoading() {
         <div className="pico-load-home-hero">
           <div className="pico-load-home-brand"><Placeholder className="pico-load-home-logo" /><Placeholder className="pico-load-home-wordmark" /></div>
           <Placeholder className="pico-load-home-heading" />
+          <Placeholder className="pico-load-home-learning" />
+          <Placeholder className="pico-load-home-tech" />
         </div>
         <div className="pico-load-home-groups">
           <HomeSectionSkeleton kind="code" count={2} />

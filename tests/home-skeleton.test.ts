@@ -19,6 +19,33 @@ describe('Pico workspace-selector home skeleton',()=>{
     expect(loading).toContain('.pico-load-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))');
     expect(boot).toContain('.pico-initial-home-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))');
   });
+  it('keeps three visual cards per desktop row in every loading stage',()=>{
+    const home=read('src/styles/home.css');
+    const loading=read('src/app/components/workspace-loading.css');
+    const boot=read('index.html');
+    expect(home).toMatch(/\.home-group--visual \.home-group-grid\s*\{[^}]*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+    expect(loading).toContain('.pico-load-home-section--visual .pico-load-home-grid{grid-template-columns:repeat(3,minmax(0,1fr))');
+    expect(boot).toContain('.pico-initial-home-visual .pico-initial-home-cards{grid-template-columns:repeat(3,minmax(0,1fr))');
+    for(const css of [home,loading,boot]){
+      expect(css).toMatch(/max-width:\s*760px/);
+      expect(css).toMatch(/max-width:\s*640px/);
+    }
+    const markup=renderToStaticMarkup(createElement(HomeLoading));
+    expect(markup).toContain('pico-load-home-learning');
+    expect(new JSDOM(markup).window.document.querySelector('.pico-load-home-hero .pico-load-home-tech')).not.toBeNull();
+    expect(boot).toContain('pico-initial-home-learning');
+    expect(new JSDOM(boot).window.document.querySelector('.pico-initial-home-hero .pico-initial-home-tech')).not.toBeNull();
+  });
+  it('keeps comfortable hero spacing consistent with both loading screens',()=>{
+    const home=read('src/styles/home.css');
+    const loading=read('src/app/components/workspace-loading.css');
+    const boot=read('index.html');
+    for(const css of [home,loading,boot]){
+      expect(css).toMatch(/home-hero\s*\{[^}]*gap:\s*18px/);
+      expect(css).toMatch(/home-hero\s*\{[^}]*margin-bottom:\s*28px/);
+      expect(css).toMatch(/home-hero\s*\{[^}]*gap:\s*16px/);
+    }
+  });
   it('matches the Code, Visual Labs and Data Lab card counts',()=>{
     const html=renderToStaticMarkup(createElement(HomeLoading));
     expect(html).toContain('data-loading-workspace="Home"');
