@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createAlgorithmFrames, createSortFrames, createVisualizationFrames, PLAYBACK_SPEEDS, type SortAlgorithm } from './sorting';
+import { createAlgorithmFrames, createSortFrames, createVisualizationFrames, PLAYBACK_SPEEDS, recommendedPlaybackSpeed, playbackForSize, type SortAlgorithm } from './sorting';
 
 describe('animated sorting identities', () => {
   const input = [73, 12, 44, 12, 99, 22];
@@ -52,5 +52,18 @@ describe('large animated arrays and turbo playback', () => {
     expect(max.batch / max.interval * 1000).toBeGreaterThan(1000);
     expect(max.motion).toBeGreaterThan(max.interval);
     expect(PLAYBACK_SPEEDS[0].batch).toBe(1);
+  });
+});
+
+describe('adaptive playback', () => {
+  it('selects Max automatically from 96 bars upwards', () => {
+    expect([8, 18, 48, 64, 96, 128, 192, 256].map(recommendedPlaybackSpeed)).toEqual([2, 3, 4, 4, 5, 5, 5, 5]);
+  });
+  it('does not jump through small arrays even at Max', () => {
+    expect(playbackForSize(8, 5, 44).batch).toBe(1);
+    expect(playbackForSize(8, 5, 44).interval).toBeGreaterThanOrEqual(100);
+    expect(playbackForSize(96, 5, 6000).batch).toBe(8);
+    expect(playbackForSize(256, 5, 48000).batch).toBe(64);
+    expect(playbackForSize(256, 5, 257).batch).toBeLessThanOrEqual(2);
   });
 });

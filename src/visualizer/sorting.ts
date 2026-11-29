@@ -20,14 +20,14 @@ export interface AlgorithmInfo {
 
 export const ALGORITHM_INFO: Record<AlgorithmId, AlgorithmInfo> = {
   'linear-search': { name: 'Linear search', description: 'Check each item in order until the target is found or the list ends.', complexity: 'O(n) time · O(1) space', python: 'for index in range(len(data)):\n    if data[index] == target:\n        return index\nreturn -1' },
-  bubble: { name: 'Bubble sort', description: 'Compare neighboring values and move the larger one toward the end.', complexity: 'O(n²) time · O(1) space', python: 'for end in range(len(data) - 1, 0, -1):\n    for index in range(end):\n        if data[index] > data[index + 1]:\n            data[index], data[index + 1] = data[index + 1], data[index]' },
+  bubble: { name: 'Bubble sort', description: 'Compare neighboring values and move the larger one toward the end.', complexity: 'O(n²) time · O(1) space', python: 'for end in range(len(data) - 1, 0, -1):\n    for index in range(end):\n        if data[index] > data[index + 1]:\n            temp = data[index]\n            data[index] = data[index + 1]\n            data[index + 1] = temp' },
   total: { name: 'Totalling', description: 'Add each item to a running total, starting from zero.', complexity: 'O(n) time · O(1) space', python: 'total = 0\nfor value in data:\n    total = total + value' },
   count: { name: 'Counting', description: 'Visit every item and increase a counter when it meets a condition.', complexity: 'O(n) time · O(1) space', python: 'count = 0\nfor value in data:\n    if value >= threshold:\n        count = count + 1' },
   maximum: { name: 'Finding maximum', description: 'Keep the largest value seen so far while scanning the list.', complexity: 'O(n) time · O(1) space', python: 'largest = data[0]\nfor index in range(1, len(data)):\n    if data[index] > largest:\n        largest = data[index]' },
   minimum: { name: 'Finding minimum', description: 'Keep the smallest value seen so far while scanning the list.', complexity: 'O(n) time · O(1) space', python: 'smallest = data[0]\nfor index in range(1, len(data)):\n    if data[index] < smallest:\n        smallest = data[index]' },
   average: { name: 'Finding average', description: 'Add all values, then divide the total by the number of items.', complexity: 'O(n) time · O(1) space', python: 'total = 0\nfor value in data:\n    total = total + value\naverage = total / len(data)' },
-  selection: { name: 'Selection sort · extra', description: 'Find the smallest remaining value and place it in the next open position.', complexity: 'O(n²) time · O(1) space', python: 'for start in range(len(data)):\n    smallest = start\n    for index in range(start + 1, len(data)):\n        if data[index] < data[smallest]:\n            smallest = index\n    data[start], data[smallest] = data[smallest], data[start]' },
-  insertion: { name: 'Insertion sort · extra', description: 'Take each value and slide it left into its correct place in the sorted section.', complexity: 'O(n²) time · O(1) space', python: 'for index in range(1, len(data)):\n    position = index\n    while position > 0 and data[position - 1] > data[position]:\n        data[position - 1], data[position] = data[position], data[position - 1]\n        position = position - 1' },
+  selection: { name: 'Selection sort', description: 'Find the smallest remaining value and place it in the next open position.', complexity: 'O(n²) time · O(1) space', python: 'for start in range(len(data)):\n    smallest = start\n    for index in range(start + 1, len(data)):\n        if data[index] < data[smallest]:\n            smallest = index\n    temp = data[start]\n    data[start] = data[smallest]\n    data[smallest] = temp' },
+  insertion: { name: 'Insertion sort', description: 'Take each value and slide it left into its correct place in the sorted section.', complexity: 'O(n²) time · O(1) space', python: 'for index in range(1, len(data)):\n    position = index\n    while position > 0:\n        left = position - 1\n        if data[left] <= data[position]:\n            break\n        temp = data[left]\n        data[left] = data[position]\n        data[position] = temp\n        position = left' },
 };
 
 export function createAlgorithmFrames(input: readonly number[], algorithm: AlgorithmId, target = 50): AlgorithmFrame[] {
@@ -143,7 +143,7 @@ export function createSortFrames(input: readonly number[], algorithm: SortAlgori
     }
   }
 
-  add([], values.map((_, index) => index), 'Sorted! Every value is in the right place.', 'complete');
+  add([], values.map((_, index) => index), 'Array sorted.', 'complete');
   return frames;
 }
 
@@ -179,3 +179,22 @@ export const PLAYBACK_SPEEDS = [
   { interval: 32, batch: 4, motion: 60 },
   { interval: 16, batch: 64, motion: 48 },
 ] as const;
+
+/** Size-aware defaults: small arrays remain readable, large arrays start at Max. */
+export function recommendedPlaybackSpeed(size: number): number {
+  if (size >= 96) return 5;
+  if (size >= 48) return 4;
+  if (size >= 18) return 3;
+  return 2;
+}
+
+/** Batch more work only when there are enough bars and steps. */
+export function playbackForSize(size: number, speed: number, frameCount: number) {
+  const preset = PLAYBACK_SPEEDS[Math.max(0, Math.min(4, Math.round(speed) - 1))]!;
+  if (speed <= 3) return preset;
+  const sizeLimit = size >= 256 ? 64 : size >= 192 ? 32 : size >= 128 ? 16 : size >= 96 ? 8 : size >= 48 ? 4 : size >= 32 ? 2 : 1;
+  const batch = Math.max(1, Math.min(preset.batch, sizeLimit, Math.floor(frameCount / 90)));
+  const interval = size < 32 ? (speed === 5 ? 100 : 130) : size < 48 ? (speed === 5 ? 60 : 100) : size < 96 ? (speed === 5 ? 28 : 50) : preset.interval;
+  const motion = batch === 1 ? Math.max(45, Math.round(interval * .8)) : Math.max(preset.motion, interval);
+  return { interval, batch, motion };
+}
