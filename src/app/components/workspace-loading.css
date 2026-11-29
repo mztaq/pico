@@ -314,3 +314,9 @@
  .pico-load-storm-dashboard-metric-value{height:20px}
 }
 
+
+.pico-load-compiled-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px;padding:12px;flex:1;min-height:0}
+.pico-load-compiled-grid>div{border:1px solid var(--pico-load-border);border-radius:12px;background:var(--pico-load-surface);padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.pico-load-compiled-line{height:15px}
+.pico-load-compiled-input{height:82px}
+@media(max-width:760px){.pico-load-compiled-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:1.25fr 1fr}}

@@ -23,14 +23,16 @@
 
 ## From one editor to a learning platform
 
-Pico started in October 2026 when we needed a better way to practise our computer science specification. What began as a pseudocode editor grew into **nine interactive workspaces**, a learning area, a game, and tools that AI assistants can use.
+Pico started in October 2026 when we needed a better way to practise our computer science specification. What began as a pseudocode editor grew into **eleven interactive workspaces**, a learning area, a game, and tools that AI assistants can use.
 
-## Nine workspaces
+## Eleven workspaces
 
 | Workspace | Try it for |
 | --- | --- |
 | [Pseudocode Compiler](https://picompiler.pages.dev/app/pseudocode) | Run Cambridge-style pseudocode, enter inputs and debug line by line. |
 | [Python Compiler](https://picompiler.pages.dev/app/python) | Execute real Python in the browser with a console and debugger. |
+| [Java Compiler](https://picompiler.pages.dev/app/java) | Compile and execute Java console programs using Pico's configured remote compiler. |
+| [Visual Basic Compiler](https://picompiler.pages.dev/app/visual-basic) | Compile and execute VB.NET console programs using Pico's configured remote compiler. |
 | [Flowchart Builder](https://picompiler.pages.dev/app/flowchart) | Draw, test and convert flowcharts into pseudocode. |
 | [Algorithm Visualizer](https://picompiler.pages.dev/app/algorithm) | Animate bubble, selection and insertion sort, linear search, totalling, counting, minimum, maximum and average with live Python highlighting, sounds and manual steps. |
 | [Logic Sim](https://picompiler.pages.dev/app/logic) | Connect gates, follow signals and generate truth tables. |
