@@ -76,9 +76,26 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
   useEffect(() => {
     if (!playing) return;
     if (done) { setPlaying(false); return; }
-    const timer = window.setTimeout(() => setStep(current => Math.min(current + batch, frames.length - 1)), interval);
-    return () => window.clearTimeout(timer);
-  }, [playing, step, frames.length, interval, batch, done]);
+    // Synchronize updates with painting and cap the React playback loop at 60 Hz.
+    // CSS transform transitions interpolate positions between these snapshots.
+    const displayInterval = 1000 / 60;
+    const playbackInterval = Math.max(interval, displayInterval);
+    let previousTime = performance.now();
+    let previousUpdate = previousTime;
+    let budget = 0;
+    let animation = 0;
+    function tick(now: number) {
+      animation = window.requestAnimationFrame(tick);
+      budget = Math.min(playbackInterval * 2, budget + Math.max(0, now - previousTime));
+      previousTime = now;
+      if (budget < playbackInterval - .5 || now - previousUpdate < displayInterval - .5) return;
+      budget = Math.max(0, budget - playbackInterval);
+      previousUpdate = now;
+      setStep(current => Math.min(current + batch, frames.length - 1));
+    }
+    animation = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(animation);
+  }, [playing, frames, interval, batch, done]);
 
   function reset(nextValues = values) { setPlaying(false); setValues(nextValues); setStep(0); }
   function changeSize(size: number) { reset(createRandomValues(size)); }
