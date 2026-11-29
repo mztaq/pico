@@ -127,7 +127,7 @@ body:has(.pico-cookie-banner) .pico-home {
 
 .home-inner { position: relative; z-index: 1; width: min(1120px, 100%); margin: 0 auto; padding: 68px 20px 40px; }
 .home-hero { width: 100%; max-width: none; margin-bottom: 28px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
-.pico-home h1 { margin: 0; font-size: clamp(29px, 2.8vw, 38px); font-weight: 700; line-height: 1.12; letter-spacing: -.04em; }
+.pico-home h1 { margin: 0; font-size: clamp(26px, 2.5vw, 33px); font-weight: 700; line-height: 1.12; letter-spacing: -.04em; }
 
 .pico-home .compiler-choices { width: 100%; display: flex; flex-direction: column; gap: 24px; }
 .home-group-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--ds-line); }
@@ -147,8 +147,8 @@ body:has(.pico-cookie-banner) .pico-home {
 .pico-home .home-group--visual .compiler-choice p { margin-top: 7px; font-size: 12px; line-height: 1.45; }
 .pico-home .home-hero .home-learning-link { margin-top: 2px; min-height: 40px; }
 .pico-home .home-hero .home-tech-cycle { margin-top: 4px; }
-.pico-home .home-hero .home-brand { font-size: 44px; }
-.pico-home .home-hero .home-brand img { width: 44px; height: 44px; }
+.pico-home .home-hero .home-brand { font-size: 47px; }
+.pico-home .home-hero .home-brand img { width: 48px; height: 48px; }
 
 .home-binary-preview { display: grid; gap: 9px; justify-items: center; }
 .home-binary-byte { width: 100%; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
@@ -240,11 +240,11 @@ body:has(.pico-cookie-banner) .pico-home {
   .pico-home .home-theme-trigger { width: 34px; padding: 0; }
   .pico-home .home-games-link { gap: 5px; padding: 0 6px; }
   .pico-home .home-games-link span { display: none; }
-  .pico-home h1 { font-size: clamp(26px, 6.5vw, 33px); }
+  .pico-home h1 { font-size: clamp(24px, 6vw, 29px); }
   .home-inner { padding: 70px 16px 32px; }
   .home-hero { gap: 16px; margin-bottom: 24px; }
-  .pico-home .home-hero .home-brand { font-size: 37px; }
-  .pico-home .home-hero .home-brand img { width: 40px; height: 40px; }
+  .pico-home .home-hero .home-brand { font-size: 39px; }
+  .pico-home .home-hero .home-brand img { width: 43px; height: 43px; }
   .home-group-head { flex-direction: column; gap: 2px; }
   .home-group-grid, .home-group--visual .home-group-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .compiler-choice-stage { height: 112px; padding: 14px 16px; }
