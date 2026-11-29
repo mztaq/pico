@@ -316,11 +316,16 @@ it('opens the Algorithm Visualizer without redundant header labels',async()=>{
  expect(container.querySelector('.algorithm-app .pico-appbar-sep')).toBeNull();
  expect(container.querySelector('.algorithm-app .pico-appbar-tool')).toBeNull();
  expect(container.querySelector('.algorithm-eyebrow')).toBeNull();
- expect(container.querySelectorAll('.algorithm-bar')).toHaveLength(18);
+ expect(container.querySelector('.algorithm-bars')?.getAttribute('data-bar-count')).toBe('18');
+ expect(container.querySelectorAll('.algorithm-bars canvas')).toHaveLength(1);
+ const codeRows = [...container.querySelectorAll('.algorithm-code-line')];
+ expect(codeRows.length).toBe(10);
+ expect(codeRows[0]?.textContent).toContain('for end');
+ expect(codeRows.at(-1)?.textContent).toContain('break');
  expect(container.querySelector('[aria-label="Next step"]')?.textContent).toContain('Step');
  const size = container.querySelector<HTMLSelectElement>('[aria-label="Array size"]')!;
  await act(async()=>{size.value='96';size.dispatchEvent(new Event('change',{bubbles:true}));});
- expect(container.querySelectorAll('.algorithm-bar')).toHaveLength(96);
+ expect(container.querySelector('.algorithm-bars')?.getAttribute('data-bar-count')).toBe('96');
  expect(container.querySelector('[aria-label="Animation speed"]')).toBeNull();
  expect([...size.options].slice(-2).map(option => option.value)).toEqual(['128', '256']);
  await click(container.querySelector<HTMLElement>('[aria-label="Next step"]')!);

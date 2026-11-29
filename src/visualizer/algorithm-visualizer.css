@@ -27,18 +27,8 @@
 .algorithm-app.workspace-fluid-surface:has(> .pico-workspace-fluid[data-fluid-ready]) :is(.algorithm-card,.algorithm-explainer) { background: color-mix(in srgb, var(--bg) 32%, transparent); }
 .algorithm-card { display: flex; flex-direction: column; overflow: hidden; }
 .algorithm-chart { flex: 1 1 auto; min-height: clamp(330px, 65vh, 690px); padding: 16px 12px 8px; display: flex; flex-direction: column; }
-.algorithm-bars { --bar-gap: 5px; position: relative; flex: 1 1 auto; min-height: 260px; border-bottom: 1px solid var(--ds-line); }
-.algorithm-bar { position: absolute; bottom: 0; display: flex; justify-content: center; align-items: flex-start; clip-path: inset(0 calc(var(--bar-gap) / 2) 0 calc(var(--bar-gap) / 2) round 3px 3px 1px 1px); background: color-mix(in srgb, var(--accent) 86%, var(--bg)); transition: transform var(--bar-duration) linear, background-color 70ms linear; }
-.algorithm-bar span { margin-top: 7px; color: var(--on-accent); font: 700 13px var(--ds-font-code); }
-.algorithm-bar.is-sorted { background: #23966f; }
-.algorithm-bar.is-active { background: #d8a047; z-index: 2; }
-.algorithm-bar.is-moving { background: var(--accent); z-index: 3; }
-.algorithm-bar.is-active span, .algorithm-bar.is-sorted span { color: #fff; }
-.algorithm-bars[data-dense="true"] { --bar-gap: 2px; }
-.algorithm-bars[data-ultra-dense="true"] { --bar-gap: .5px; }
-.algorithm-bars[data-ultra-dense="true"] .algorithm-bar { clip-path: inset(0 calc(var(--bar-gap) / 2)); }
-.algorithm-bars.is-complete .algorithm-bar.is-sorted { animation: algorithm-complete-pulse 360ms ease-out var(--sweep-delay) both; }
-@keyframes algorithm-complete-pulse { 0%, 100% { filter: brightness(1); } 45% { filter: brightness(1.65) saturate(1.25); } }
+.algorithm-bars { position: relative; flex: 1 1 auto; min-height: 260px; border-bottom: 1px solid var(--ds-line); overflow: hidden; }
+.algorithm-bars canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .algorithm-indexes { display: flex; padding: 6px 0 0; color: var(--ds-muted); font: 11px var(--ds-font-code); text-align: center; }
 .algorithm-indexes span { flex: 1; min-width: 0; }
 .algorithm-legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding: 8px 0 2px; color: var(--ds-muted); font-size: 11px; }
@@ -62,8 +52,8 @@
 .algorithm-variables { display: flex; gap: 6px 14px; flex-wrap: wrap; color: var(--ds-text); }
 .algorithm-variables code { font: 600 13px/1.5 var(--ds-font-code); }
 .algorithm-code { width: 100%; max-width: 100%; margin: 2px 0 0; padding: 10px 0; border-radius: var(--ds-radius-md); border: 1px solid var(--ds-line); background: color-mix(in srgb, var(--bg) 85%, transparent); color: var(--ds-text); font: 13px/1.8 var(--ds-font-code); overflow: auto; white-space: pre; overflow-wrap: normal; word-break: normal; }
-.algorithm-code > code { display: block; min-width: 100%; width: max-content; font: inherit; white-space: pre; }
-.algorithm-code-line { display: inline-block; min-width: 100%; padding: 0 12px; border-left: 2px solid transparent; }
+.algorithm-code > code.highlighted-code { display: block; min-width: 100%; width: max-content; font: inherit; white-space: pre; }
+.algorithm-code > code > .algorithm-code-line { display: block; min-width: 100%; min-height: 1.8em; padding: 0 12px; border-left: 2px solid transparent; white-space: pre; }
 .algorithm-code-line.is-active { background: color-mix(in srgb, var(--accent) 17%, transparent); border-left-color: var(--accent); }
 .algorithm-complexity { color: var(--ds-muted); font-size: 13px; }
 .algorithm-app :is(button,select,input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -76,10 +66,9 @@
   .algorithm-toolbar-main, .algorithm-toolbar-actions { gap: 5px; }
   .algorithm-toolbar select[aria-label="Algorithm"] { min-width: 140px; }
   .algorithm-chart { padding: 10px 6px 6px; min-height: 320px; }
-  .algorithm-bars { min-height: 240px; --bar-gap: 2px; }
-  .algorithm-bar span { font-size: 10px; }
-  .algorithm-bars:has(> .algorithm-bar:nth-child(25)) .algorithm-bar span, .algorithm-indexes:has(> span:nth-child(25)) { display: none; }
+  .algorithm-bars { min-height: 240px; }
+  .algorithm-indexes:has(> span:nth-child(25)) { display: none; }
   .algorithm-explainer { padding: 14px; }
 }
-@media (prefers-reduced-motion: reduce) { .algorithm-bar, .algorithm-home-preview i { transition: none; } .algorithm-bars.is-complete .algorithm-bar.is-sorted { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .algorithm-home-preview i { transition: none; } }
 .algorithm-app[data-high-contrast="true"] :is(.algorithm-card,.algorithm-explainer,.algorithm-code) { background: var(--bg); }

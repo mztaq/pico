@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Shuffle, Volume2, VolumeX } from 'lucide-react';
 import { soundEnabled, setSoundEnabled, onSoundChange, prepareAlgorithmAudio, playAlgorithmTone, playCue } from '../app/sound';
 import { loadSettings } from '../storage/settings';
@@ -6,11 +6,15 @@ import { cssVariables, getTheme, contrastRatio } from '../app/themes';
 import { WorkspaceFluidBackground } from '../app/components/WorkspaceFluidBackground';
 import { highlightPseudocode } from '../app/components/HighlightedCode';
 import { ALGORITHM_INFO, createVisualizationFrames, createRandomValues, ARRAY_SIZES, playbackForSize, type AlgorithmId } from './sorting';
+import { AlgorithmBars } from './AlgorithmBars';
 import './algorithm-visualizer.css';
+
+const FluidBackground = memo(WorkspaceFluidBackground);
+const EMPTY_LINES: readonly number[] = [];
 
 type CodePart = ReturnType<typeof highlightPseudocode>[number];
 
-function AlgorithmCode({ code, activeLines, name }: { code: string; activeLines: readonly number[]; name: string }) {
+const AlgorithmCode = memo(function AlgorithmCode({ code, activeLines, name }: { code: string; activeLines: readonly number[]; name: string }) {
   const lines = useMemo(() => {
     const result: CodePart[][] = [[]];
     for (const part of highlightPseudocode(code, 'python')) {
@@ -23,7 +27,7 @@ function AlgorithmCode({ code, activeLines, name }: { code: string; activeLines:
     return result;
   }, [code]);
   return <pre className="algorithm-code" aria-label={`${name} Python example`}><code className="highlighted-code">{lines.map((line, index) => <span key={index} className={`algorithm-code-line${activeLines.includes(index) ? ' is-active' : ''}`} data-line={index + 1}>{line.map((part, partIndex) => part.className ? <span key={partIndex} className={part.className}>{part.text}</span> : part.text)}{index < lines.length - 1 ? '\n' : ''}</span>)}</code></pre>;
-}
+}, (previous, next) => previous.code === next.code && previous.name === next.name && previous.activeLines.length === next.activeLines.length && previous.activeLines.every((line, index) => line === next.activeLines[index]));
 
 export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
   const [theme, setTheme] = useState(() => getTheme(loadSettings().theme));
@@ -54,11 +58,6 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
   }, [frames]);
   const traceIndex = Math.min(step, frames.length - 1);
   const metrics = { comparisons: totals.comparisons[traceIndex]!, moves: totals.moves[traceIndex]! };
-  // Keep DOM nodes in identity order; each node moves to its current position.
-  const bars = Array.from(frame.values, (value, index) => ({ value, index, id: frame.ids?.[index] ?? index })).sort((a, b) => a.id - b.id);
-  const active = new Set(frame.active);
-  const sorted = new Set(frame.sorted);
-
   useEffect(() => onSoundChange(setSound), []);
 
   function enableAudio() {
@@ -123,7 +122,7 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
   function advance(amount: number) { enableAudio(); setManual(true); setPlaying(false); setStep(current => Math.max(0, Math.min(current + amount, frames.length - 1))); }
 
   return <div className="pico-app algorithm-app workspace-fluid-surface" data-pico-theme={theme.id} data-high-contrast={theme.highContrast ? 'true' : undefined} style={{ ...cssVariables(theme), '--on-accent': contrastRatio('#ffffff', theme.accent) >= contrastRatio('#000000', theme.accent) ? '#ffffff' : '#000000' } as React.CSSProperties}>
-    <WorkspaceFluidBackground theme={theme}/>
+    <FluidBackground theme={theme}/>
     <header className="topbar pico-appbar algorithm-topbar">
       <div className="pico-appbar-lead">
         <button className="toolbar-button home-button" type="button" aria-label="Go to home screen" onClick={onHome}><ArrowLeft size={16}/></button>
@@ -159,9 +158,7 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
         <div className="algorithm-workspace">
           <section className="algorithm-card" aria-label="Algorithm visualization">
             <div className="algorithm-chart" role="img" aria-label={`Array values: ${frame.values.join(', ')}. Step ${step + 1} of ${frames.length}.${manual ? ' ' + frame.label : ''}`}>
-              <div className={`algorithm-bars${done && isSort ? ' is-complete' : ''}`} data-dense={values.length > 32 ? 'true' : undefined} data-ultra-dense={values.length > 128 ? 'true' : undefined} style={{ '--bar-duration': `${playing ? motion : 180}ms` } as React.CSSProperties}>
-                {bars.map(({ value, index, id }) => <div data-bar-id={id} data-position={index} className={`algorithm-bar${active.has(index) ? ' is-active' : ''}${sorted.has(index) ? ' is-sorted' : ''}${frame.operation === 'move' && active.has(index) ? ' is-moving' : ''}`} key={id} style={{ height: `${value}%`, left: 0, width: `${100 / bars.length}%`, transform: `translateX(${index * 100}%)`, '--sweep-delay': `${index / Math.max(1, bars.length - 1) * 550}ms` } as React.CSSProperties}>{values.length <= 32 && <span>{value}</span>}</div>)}
-              </div>
+              <AlgorithmBars frame={frame} theme={theme} trace={frames} duration={playing ? motion : 180} complete={done && isSort}/>
               {values.length <= 32 && <div className="algorithm-indexes" aria-hidden="true">{Array.from(frame.values, (_, index) => <span key={index}>{index + 1}</span>)}</div>}
               <div className="algorithm-legend"><span><i className="legend-active"/>Active</span>{isSort && <span><i className="legend-move"/>Moving</span>}<span><i className="legend-sorted"/>{isSort ? 'Sorted' : 'Marked'}</span></div>
             </div>
@@ -177,7 +174,7 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
             <p>{info.description}</p>
             {isSort && <div className="algorithm-metrics"><span><strong>{metrics.comparisons.toLocaleString('en-US')}</strong> comparisons</span><span><strong>{metrics.moves.toLocaleString('en-US')}</strong> {algorithm === 'insertion' ? 'moves' : 'swaps'}</span></div>}
             {frame.variables.length > 0 && <div className="algorithm-variables" aria-label="Current variable values">{frame.variables.map(variable => <code key={variable}>{variable}</code>)}</div>}
-            <AlgorithmCode code={info.python} activeLines={frame.codeLines ?? []} name={info.name}/>
+            <AlgorithmCode code={info.python} activeLines={frame.codeLines ?? EMPTY_LINES} name={info.name}/>
             <div className="algorithm-complexity" aria-label="Algorithm complexity">{info.complexity}</div>
           </section>
         </div>
