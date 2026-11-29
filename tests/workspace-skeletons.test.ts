@@ -9,7 +9,7 @@ import { WorkspaceLoading, type VisualWorkspace } from '../src/app/components/Wo
 const read=(path:string)=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
 describe('Visual workspace loading skeletons',()=>{
-  const workspaces: VisualWorkspace[]=['Flowchart Builder','Logic Sim','Binary Lab','CPU Studio','Traffic Storm','SQL Playground'];
+  const workspaces: VisualWorkspace[]=['Flowchart Builder','Logic Sim','Binary Lab','CPU Studio','Traffic Storm','SQL Playground','Algorithm Visualizer'];
 
   it.each(workspaces)('provides an accessible, noninteractive skeleton for %s',(workspace)=>{
     const html=renderToStaticMarkup(createElement(WorkspaceLoading,{workspace}));
@@ -20,6 +20,35 @@ describe('Visual workspace loading skeletons',()=>{
     expect(html).toContain('pico-load-topbar');
     expect(html).not.toMatch(/<button\b|<a\b|<input\b/);
     expect(html).not.toContain('percent');
+  });
+
+  it('matches the algorithm toolbar, 18 bars and code reference panel',()=>{
+    const html=renderToStaticMarkup(createElement(WorkspaceLoading,{workspace:'Algorithm Visualizer'}));
+    const document=new JSDOM(html).window.document;
+    expect(document.querySelectorAll('.pico-load-algorithm-control')).toHaveLength(7);
+    expect(document.querySelectorAll('.pico-load-algorithm-bar')).toHaveLength(18);
+    expect(document.querySelectorAll('.pico-load-algorithm-code-line')).toHaveLength(10);
+    expect(document.querySelector('.pico-load-algorithm-reference')).not.toBeNull();
+    expect(document.querySelector('.pico-load-top-actions')).toBeNull();
+    expect(document.querySelector('.pico-load-algorithm-title')).toBeNull();
+  });
+
+  it('shows the matching algorithm skeleton on direct entry and refresh',()=>{
+    const html=read('index.html');
+    for(const path of ['/app/algorithm','/app/algorithm/','/app?tool=algorithm']){
+      const document=new JSDOM(html,{url:'https://picompiler.pages.dev'+path,runScripts:'dangerously'}).window.document;
+      const screen=document.querySelector('.pico-initial-algorithm-loading')!;
+      expect(document.documentElement.classList.contains('pico-initial-algorithm-route')).toBe(true);
+      expect(document.defaultView!.getComputedStyle(screen).display).toBe('block');
+      expect(screen.querySelectorAll('.pico-load-algorithm-bar')).toHaveLength(18);
+      expect(screen.querySelectorAll('.pico-load-algorithm-control')).toHaveLength(7);
+      expect(screen.querySelectorAll('.pico-load-algorithm-code-line')).toHaveLength(10);
+    }
+    const home=new JSDOM(html,{url:'https://picompiler.pages.dev/app',runScripts:'dangerously'}).window.document;
+    expect(home.defaultView!.getComputedStyle(home.querySelector('.pico-initial-algorithm-loading')!).display).toBe('none');
+    expect(home.querySelectorAll('.pico-initial-home-loading .pico-initial-home-card')).toHaveLength(9);
+    expect(read('src/main.tsx')).toContain("case 'algorithm': return 'Algorithm Visualizer';");
+    expect(read('src/main.tsx')).toContain("document.querySelector('.pico-initial-algorithm-loading')?.remove()");
   });
 
   it('resembles the Flowchart workspace canvas, node palette, inspector and console dock',()=>{

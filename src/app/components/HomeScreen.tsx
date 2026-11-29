@@ -141,7 +141,7 @@ export function HomeScreen({ onChoose }: { onChoose: (language: PicoWorkspace) =
           </WorkspaceChoice>
         </HomeGroup>
         <HomeGroup label="Visual labs" detail="Build and explore interactive models" kind="visual">
-          <WorkspaceChoice icon={<Activity size={18} />} title="Algorithm Visualizer" description="Watch sorting algorithms work, one comparison at a time." onClick={() => onChoose('algorithm')}>
+          <WorkspaceChoice icon={<Activity size={18} />} title="Algorithm Visualizer" description="Trace sorting, searching and list-processing algorithms." onClick={() => onChoose('algorithm')}>
             {step => <div className="compiler-choice-preview algorithm-home-preview" aria-hidden="true">{[30, 52, 40, 72, 47, 62, 34, 57].map((height, index) => <i key={index} style={{ height: `${height + ((step + index) % 4) * 3}%` }} />)}</div>}
           </WorkspaceChoice>
           <WorkspaceChoice icon={<GitBranch size={18} />} title="Flowchart Builder" description="Build, run and convert flowcharts to pseudocode." onClick={() => onChoose('flowchart')}>

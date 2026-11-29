@@ -23,20 +23,21 @@
 
 ## From one editor to a learning platform
 
-Pico started in October 2026 when we needed a better way to practise our computer science specification. What began as a pseudocode editor grew into **seven interactive workspaces**, a learning area, a game, and tools that AI assistants can use.
+Pico started in October 2026 when we needed a better way to practise our computer science specification. What began as a pseudocode editor grew into **nine interactive workspaces**, a learning area, a game, and tools that AI assistants can use.
 
-## Seven workspaces
+## Nine workspaces
 
 | Workspace | Try it for |
 | --- | --- |
 | [Pseudocode Compiler](https://picompiler.pages.dev/app/pseudocode) | Run Cambridge-style pseudocode, enter inputs and debug line by line. |
 | [Python Compiler](https://picompiler.pages.dev/app/python) | Execute real Python in the browser with a console and debugger. |
 | [Flowchart Builder](https://picompiler.pages.dev/app/flowchart) | Draw, test and convert flowcharts into pseudocode. |
-| [Algorithm Visualizer](https://picompiler.pages.dev/app/algorithm) | Step through bubble, selection and insertion sort. |
+| [Algorithm Visualizer](https://picompiler.pages.dev/app/algorithm) | Animate bubble, selection and insertion sort, linear search, totalling, counting, minimum, maximum and average with live Python highlighting, sounds and manual steps. |
 | [Logic Sim](https://picompiler.pages.dev/app/logic) | Connect gates, follow signals and generate truth tables. |
 | [CPU Studio](https://picompiler.pages.dev/app/cpu) | Step through fetch, decode and execute with visual CPU components. |
 | [Binary Lab](https://picompiler.pages.dev/app/binary) | Explore bits, hex, shifts, overflow and two's complement. |
 | [Traffic Storm](https://picompiler.pages.dev/app/traffic) | Change botnet size, proxies and servers in a network-traffic simulation. |
+| [SQL Playground](https://picompiler.pages.dev/app/sql) | Create local SQLite databases, import CSV files and run SQL queries. |
 
 Also inside Pico: **[Learn](https://picompiler.pages.dev/app/learn)** for topic practice and progress, and **[Blackout Protocol](https://picompiler.pages.dev/app/game/blackout-protocol)**, a 3D data-centre game with attack and defence modes.
 
@@ -71,7 +72,7 @@ MCP server: `https://picompiler.pages.dev/app/mcp` · [Connection guide](https:/
 
 ## Built for students
 
-Pico includes optional cookie preferences and a bug-report form for feedback with screenshots. Our Computer Science teacher, Mr Boyle, praised the project and expressed interest in using it with Year 10 and Year 11 classes.
+Pico includes optional cookie preferences and a bug-report form for feedback with screenshots. Optional analytics records active workspace time, without collecting algorithm inputs or execution results. Our Computer Science teacher, Mr Boyle, praised the project and expressed interest in using it with Year 10 and Year 11 classes.
 
 Use Pico in your browser without a workspace account, or download the online desktop app for **Windows, macOS and Linux**. The desktop app requires an internet connection.
 

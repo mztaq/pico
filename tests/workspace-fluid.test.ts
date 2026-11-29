@@ -10,6 +10,13 @@ describe('Interactive workspace fluid background',()=>{
     expect(read('src/cpu/CpuStudio.tsx')).toContain('{!landingPreview && <WorkspaceFluidBackground theme={theme}/>}');
     expect(read('src/app/components/WorkspaceFluidBackground.tsx')).toContain('workspace disabled={theme.highContrast}');
   });
+  it('schedules algorithm playback on animation frames with a 60 Hz target',()=>{
+    const visualizer=read('src/visualizer/AlgorithmVisualizer.tsx');
+    expect(visualizer).toContain('const displayInterval = 1000 / 60;');
+    expect(visualizer).toContain('window.requestAnimationFrame(tick)');
+    expect(visualizer).toContain('window.cancelAnimationFrame(animation)');
+    expect(visualizer).not.toContain('aria-label="Animation speed"');
+  });
   it('keeps pointer interaction, limits workspace GPU cost and blurs only the decorative canvas',()=>{
     const engine=read('src/app/components/home-fluid-engine.js');
     const css=read('src/app/components/workspace-fluid.css');

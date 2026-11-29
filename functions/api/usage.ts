@@ -9,21 +9,22 @@ export const WORKSPACE_COLUMNS: Record<string,string> = {
   cpu:'cpu_studio_seconds',
   binary:'binary_lab_seconds',
   traffic:'traffic_storm_seconds',
-  sql:'sql_playground_seconds'
+  sql:'sql_playground_seconds',
+  algorithm:'algorithm_visualizer_seconds'
 };
 type Entry = {workspace:string,seconds:number};
 
 export function validateBatch(input: Record<string,unknown> | null): {id:string,entries:Entry[]} | null {
   if (!input || typeof input.batchId !== 'string' ||
       !/^[0-9a-f]{8}-[0-9a-f-]{27,36}$/i.test(input.batchId) ||
-      !Array.isArray(input.entries) || input.entries.length < 1 || input.entries.length > 8) return null;
+      !Array.isArray(input.entries) || input.entries.length < 1 || input.entries.length > Object.keys(WORKSPACE_COLUMNS).length) return null;
   const seen = new Set<string>();
   let total = 0;
   const entries: Entry[] = [];
   for (const item of input.entries) {
     if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
     const entry = item as Record<string,unknown>;
-    if (!isWorkspace(entry.workspace) || !Number.isInteger(entry.seconds) ||
+    if (!isWorkspace(entry.workspace) || !Object.prototype.hasOwnProperty.call(WORKSPACE_COLUMNS,entry.workspace) || !Number.isInteger(entry.seconds) ||
         Number(entry.seconds) < 1 || Number(entry.seconds) > 60 || seen.has(entry.workspace)) return null;
     total += Number(entry.seconds);
     seen.add(entry.workspace);
@@ -43,8 +44,12 @@ export const onRequestPost = async (ctx: Context) => {
   if (!parsed) return fail(400,'Invalid usage batch');
   const timestamp=now();
   const id=user.visitor_id;
-  const increments=Object.entries(WORKSPACE_COLUMNS).map(([workspace,col]) =>
-    `${col}=${col}+${parsed.entries.find(e=>e.workspace===workspace)?.seconds ?? 0}`).join(',');
+  // Update only counters present in the validated batch. Existing workspaces
+  // continue syncing while the new counter is being provisioned in D1.
+  const increments=parsed.entries.map(({workspace,seconds}) => {
+    const col=WORKSPACE_COLUMNS[workspace]!;
+    return `${col}=${col}+${seconds}`;
+  }).join(',');
   const mostRecent=parsed.entries[parsed.entries.length-1]!.workspace;
   // D1 batch executes the claim and update together as a transaction.
   // Only the first request with this batch ID sees applied=0 and increments usage.
@@ -63,7 +68,7 @@ export const onRequestPost = async (ctx: Context) => {
   const applied=(results[2]?.meta?.changes ?? 0)>0;
   if(applied) {
     const usage=await ctx.env.DB.prepare(
-      'SELECT logic_sim_seconds,python_seconds,pseudocode_seconds,flowchart_seconds,cpu_studio_seconds,binary_lab_seconds,traffic_storm_seconds,sql_playground_seconds FROM pico_usage WHERE visitor_id=?'
+      'SELECT * FROM pico_usage WHERE visitor_id=?'
     ).bind(id).first<Record<string,number>>();
     const mostUsed=Object.entries(WORKSPACE_COLUMNS).sort((a,b)=>
       (usage?.[b[1]] ?? 0)-(usage?.[a[1]] ?? 0))[0]![0];

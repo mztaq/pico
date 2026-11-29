@@ -24,6 +24,7 @@ const click=async(element:HTMLElement)=>{
   if(chosen==='Logic Sim') await vi.waitFor(()=>expect(container.querySelector('.logic-app')).not.toBeNull());
   if(chosen==='CPU Studio') await vi.waitFor(()=>expect(container.querySelector('.cpu-app')).not.toBeNull());
   if(chosen==='Flowchart Builder') await vi.waitFor(()=>expect(container.querySelector('.flow-builder')).not.toBeNull());
+  if(chosen==='Algorithm Visualizer') await vi.waitFor(()=>expect(container.querySelector('.algorithm-app')).not.toBeNull());
   if(chosen==='Binary Lab') await vi.waitFor(()=>expect(container.querySelector('.binary-app')).not.toBeNull());
 };
 const switchViaHome=async(language:'Python Compiler'|'Pseudocode Compiler')=>{
@@ -51,14 +52,14 @@ it('opens on a themed home screen with all workspace choices',()=>{
   expect(container.textContent).not.toContain('YOUR COMPUTER SCIENCE WORKBENCH');
   expect(container.textContent).not.toContain('What will you build today?');
   expect(container.querySelector('.pico-home')?.getAttribute('data-pico-theme')).toBe('catppuccin-mocha');
-  expect([...container.querySelectorAll('.compiler-choice h2')].map(h=>h.textContent)).toEqual(['Pseudocode Compiler','Python Compiler','Flowchart Builder','Logic Sim','CPU Studio','Traffic Storm','Binary Lab','SQL Playground']);
+  expect([...container.querySelectorAll('.compiler-choice h2')].map(h=>h.textContent)).toEqual(['Pseudocode Compiler','Python Compiler','Algorithm Visualizer','Flowchart Builder','Logic Sim','CPU Studio','Traffic Storm','Binary Lab','SQL Playground']);
   expect(container.querySelector('footer')).toBeNull();
   expect(container.querySelector('nav[aria-label="Pico information"] a[href="/app/team"]')?.textContent).toBe('Pico Team');
   expect(container.querySelector('nav[aria-label="Pico information"] a[href="/app/privacy"]')?.textContent).toBe('Privacy Policy');
   expect(container.querySelector('nav[aria-label="Pico information"] a[href="/app/terms"]')?.textContent).toBe('Terms and Conditions');
   expect(container.querySelector('.compiler-choices .syntax-keyword')).not.toBeNull();
 });
-it('keeps the original Pico logo and all eight initial workspace previews without Quick Launch', async()=>{
+it('keeps the original Pico logo and all nine initial workspace previews without Quick Launch', async()=>{
   const logo=container.querySelector<HTMLAnchorElement>('.home-brand')!;
   expect(logo.getAttribute('href')).toBe('/app');
   expect(logo.querySelector('img')?.getAttribute('src')).toBe('/pico-logo.svg');
@@ -80,7 +81,7 @@ it('keeps the original Pico logo and all eight initial workspace previews withou
   expect(container.querySelector('.home-quick-trigger')).toBeNull();
   await act(async()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true,cancelable:true})));
   expect(container.querySelector('.home-quick-dialog')).toBeNull();
-  expect(container.querySelectorAll('.compiler-choice-stage[data-preview-step="0"]')).toHaveLength(8);
+  expect(container.querySelectorAll('.compiler-choice-stage[data-preview-step="0"]')).toHaveLength(9);
   expect([...container.querySelectorAll('.home-preview-output')].map(node=>node.textContent)).toEqual(['> 42', '> 42', '2 rows returned']);
   expect(container.querySelector('.home-binary-equation')?.textContent).toBe('0010 1010=42=0x2A');
 });
@@ -302,7 +303,67 @@ it('shows a Python tutorial with matching syntax and no rendering loop',async()=
 
 it('shows uncluttered workspace cards without Open labels or preview scrollbars',()=>{
  expect(container.querySelectorAll('.compiler-choice-title > span')).toHaveLength(0);
- expect(container.querySelectorAll('.compiler-choice')).toHaveLength(8);
+ expect(container.querySelectorAll('.compiler-choice')).toHaveLength(9);
+});
+it('opens the Algorithm Visualizer without redundant header labels',async()=>{
+ const choice=[...container.querySelectorAll<HTMLElement>('.compiler-choice')].find(item=>item.querySelector('h2')?.textContent==='Algorithm Visualizer')!;
+ await click(choice);
+ expect(window.location.pathname).toBe('/app/algorithm');
+ expect(document.title).toBe('Pico | Algorithm Visualizer');
+ expect(container.querySelector('.algorithm-heading')).toBeNull();
+ const algorithmGroups = [...container.querySelectorAll<HTMLOptGroupElement>('[aria-label="Algorithm"] optgroup')];
+ expect(algorithmGroups.map(group => group.label)).toEqual(['Sorting', 'Other algorithms']);
+ expect([...algorithmGroups[0]!.querySelectorAll('option')].map(option => option.value)).toEqual(['bubble', 'selection', 'insertion']);
+ expect(container.querySelector('.algorithm-status')).toBeNull();
+ expect(container.querySelector('.algorithm-progress')).toBeNull();
+ expect(container.querySelector('.algorithm-step-count')).toBeNull();
+ expect(container.querySelector('.algorithm-legend')).toBeNull();
+ expect(container.querySelector('.algorithm-complexity')).toBeNull();
+ expect(container.querySelector('.algorithm-toolbar .algorithm-play')).not.toBeNull();
+ expect(container.querySelector('.algorithm-toolbar [aria-label="New values"]')?.textContent).toContain('New values');
+ expect(container.querySelector('.algorithm-toolbar [aria-label="Reset"]')?.textContent).toContain('Reset');
+ expect(container.querySelector('.algorithm-toolbar [aria-label="Mute sound"], .algorithm-toolbar [aria-label="Enable sound"]')).toBeNull();
+ expect(container.querySelectorAll('.algorithm-select > select')).toHaveLength(2);
+ expect(container.querySelectorAll('.algorithm-select > svg')).toHaveLength(2);
+ expect(container.querySelector('.algorithm-step-message')).toBeNull();
+ expect(container.querySelector('.algorithm-app .pico-appbar-sep')).toBeNull();
+ expect(container.querySelector('.algorithm-app .pico-appbar-tool')).toBeNull();
+ expect(container.querySelector('.algorithm-eyebrow')).toBeNull();
+ expect(container.querySelector('.algorithm-bars')?.getAttribute('data-bar-count')).toBe('18');
+ expect(container.querySelectorAll('.algorithm-bars canvas')).toHaveLength(1);
+ const codeRows = [...container.querySelectorAll('.algorithm-code-line')];
+ expect(codeRows.length).toBe(10);
+ expect(codeRows[0]?.textContent?.trim()).toBe('for i in range(len(array) - 1):');
+ expect(codeRows[2]?.textContent?.trim()).toBe('for j in range(len(array) - 1 - i):');
+ expect(codeRows.at(-1)?.textContent).toContain('break');
+ expect(container.querySelector('[aria-label="Next step"]')?.textContent).toContain('Step');
+ const size = container.querySelector<HTMLSelectElement>('[aria-label="Array size"]')!;
+ await act(async()=>{size.value='96';size.dispatchEvent(new Event('change',{bubbles:true}));});
+ expect(container.querySelector('.algorithm-bars')?.getAttribute('data-bar-count')).toBe('96');
+ expect(container.querySelector('[aria-label="Animation speed"]')).toBeNull();
+ expect([...size.options].slice(-2).map(option => option.value)).toEqual(['128', '256']);
+ await click(container.querySelector<HTMLElement>('[aria-label="Next step"]')!);
+ expect(container.querySelector('.algorithm-chart')?.getAttribute('aria-label')).toContain('Step 2 of');
+ expect(container.querySelector('.algorithm-step-message')?.textContent).toContain('Compare');
+ expect(container.querySelector('.algorithm-code-line.is-active')).not.toBeNull();
+ await click(container.querySelector<HTMLElement>('.algorithm-play')!);
+ expect(container.querySelector('.algorithm-step-message')).toBeNull();
+ await click(container.querySelector<HTMLElement>('.algorithm-play')!);
+ await click(container.querySelector<HTMLElement>('[aria-label="Reset"]')!);
+ await click(container.querySelector<HTMLElement>('[aria-label="Next step"]')!);
+ await click(container.querySelector<HTMLElement>('[aria-label="Previous step"]')!);
+ expect(container.querySelector('.algorithm-chart')?.getAttribute('aria-label')).toContain('Step 1 of');
+ expect(container.querySelector<HTMLButtonElement>('[aria-label="Previous step"]')?.disabled).toBe(true);
+ const algorithmSelect = container.querySelector<HTMLSelectElement>('[aria-label="Algorithm"]')!;
+ await act(async()=>{algorithmSelect.value='total';algorithmSelect.dispatchEvent(new Event('change',{bubbles:true}));});
+ expect(container.querySelector('.algorithm-readout-primary strong')?.textContent).toBe('0');
+ await click(container.querySelector<HTMLElement>('[aria-label="Next step"]')!);
+ expect(Number(container.querySelector('.algorithm-readout-primary strong')?.textContent)).toBeGreaterThan(0);
+ expect(container.querySelector('.algorithm-readout-details')?.textContent).toContain('Current');
+ await click(container.querySelector<HTMLElement>('[aria-label="Previous step"]')!);
+ expect(container.querySelector('.algorithm-readout-primary strong')?.textContent).toBe('0');
+ await click(container.querySelector<HTMLElement>('.algorithm-app .pico-brand-home')!);
+ expect(window.location.pathname).toBe('/app');
 });
 it('offers both CPU simulation modes and a guided tutorial',async()=>{
  const cpuChoice=[...container.querySelectorAll<HTMLElement>('.compiler-choice')].find(choice=>choice.querySelector('h2')?.textContent==='CPU Studio');
@@ -361,7 +422,7 @@ it('opens the bug report dialog directly from /app/report and updates browser hi
   expect(window.location.pathname).toBe('/app/report');
   expect(container.querySelector('.pico-home')).not.toBeNull();
   expect(container.querySelector('[role="dialog"]')).not.toBeNull();
-  expect([...container.querySelectorAll<HTMLOptionElement>('#bug-report-workspace option')].slice(1).map(option=>option.value)).toEqual(["Home / Other","Pseudocode Compiler","Python Compiler","Flowchart Builder","Logic Sim","CPU Studio","Binary Lab","SQL Playground","Traffic Storm","Learn","Games"]);
+  expect([...container.querySelectorAll<HTMLOptionElement>('#bug-report-workspace option')].slice(1).map(option=>option.value)).toEqual(["Home / Other","Pseudocode Compiler","Python Compiler","Flowchart Builder","Algorithm Visualizer","Logic Sim","CPU Studio","Binary Lab","SQL Playground","Traffic Storm","Learn","Games"]);
   await act(async()=>container.querySelector<HTMLButtonElement>('[aria-label="Close report form"]')?.click());
   expect(window.location.pathname).toBe('/app');
 });
@@ -370,4 +431,31 @@ it('opens the bug report dialog directly from /app/report and updates browser hi
 it('keeps the external status page out of the workspace chooser and desktop app',()=>{
   expect(container.querySelector('.home-status-link')).toBeNull();
   expect(container.querySelector('a[href="https://status.picompiler.pages.dev/"]')).toBeNull();
+});
+
+it('remembers the last algorithm and array size when reopening or reloading the visualizer', async()=>{
+ const open = async () => {
+   const choice=[...container.querySelectorAll<HTMLElement>('.compiler-choice')].find(item=>item.querySelector('h2')?.textContent==='Algorithm Visualizer')!;
+   await click(choice);
+ };
+ await open();
+ const algorithm=container.querySelector<HTMLSelectElement>('[aria-label="Algorithm"]')!;
+ const size=container.querySelector<HTMLSelectElement>('[aria-label="Array size"]')!;
+ await act(async()=>{algorithm.value='maximum';algorithm.dispatchEvent(new Event('change',{bubbles:true}));});
+ await act(async()=>{size.value='64';size.dispatchEvent(new Event('change',{bubbles:true}));});
+ await click(container.querySelector<HTMLElement>('[aria-label="Next step"]')!);
+ expect(JSON.parse(localStorage.getItem('pico.algorithm.preferences.v1')!)).toEqual({algorithm:'maximum',size:64});
+ await click(container.querySelector<HTMLElement>('[aria-label="Go to home screen"]')!);
+ await open();
+ expect(container.querySelector<HTMLSelectElement>('[aria-label="Algorithm"]')?.value).toBe('maximum');
+ expect(container.querySelector<HTMLSelectElement>('[aria-label="Array size"]')?.value).toBe('64');
+ expect(container.querySelector('.algorithm-bars')?.getAttribute('data-bar-count')).toBe('64');
+ expect(container.querySelector('.algorithm-chart')?.getAttribute('aria-label')).toContain('Step 1 of');
+ await act(async()=>root.unmount());
+ root=createRoot(container);
+ await act(async()=>root.render(<App/>));
+ await vi.waitFor(()=>expect(container.querySelector('.algorithm-app')).not.toBeNull());
+ expect(container.querySelector<HTMLSelectElement>('[aria-label="Algorithm"]')?.value).toBe('maximum');
+ expect(container.querySelector<HTMLSelectElement>('[aria-label="Array size"]')?.value).toBe('64');
+ expect(container.querySelector<HTMLButtonElement>('[aria-label="Previous step"]')?.disabled).toBe(true);
 });

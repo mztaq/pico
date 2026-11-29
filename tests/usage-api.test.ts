@@ -16,15 +16,16 @@ describe('Pico usage validation', () => {
       {workspace:'cpu',seconds:15},
     ]});
   });
-  it('accepts all eight workspace counters including SQL Playground', () => {
-    const all=['logic','python','pseudocode','flowchart','cpu','binary','traffic','sql'];
-    const entries=all.map(workspace=>({workspace,seconds:7}));
+  it('accepts all nine workspace counters including Algorithm Visualizer', () => {
+    const all=['logic','python','pseudocode','flowchart','cpu','binary','traffic','sql','algorithm'];
+    const entries=all.map(workspace=>({workspace,seconds:6}));
     expect(validateBatch({batchId:id,entries})).toEqual({id,entries});
     expect(Object.keys(WORKSPACE_COLUMNS)).toEqual(all);
     for(const workspace of all) expect(isWorkspace(workspace)).toBe(true);
     expect(WORKSPACE_COLUMNS.binary).toBe('binary_lab_seconds');
     expect(WORKSPACE_COLUMNS.traffic).toBe('traffic_storm_seconds');
     expect(WORKSPACE_COLUMNS.sql).toBe('sql_playground_seconds');
+    expect(WORKSPACE_COLUMNS.algorithm).toBe('algorithm_visualizer_seconds');
   });
   it('includes the Binary Lab migration and client-side title mapping', () => {
     const migration=readFileSync(new URL('../migrations/0003_binary_lab_usage.sql',import.meta.url),'utf8');
@@ -51,7 +52,7 @@ describe('Pico usage validation', () => {
     expect(migration).toContain('PRAGMA foreign_key_check;');
     expect(migration).not.toContain('ALTER TABLE pico_usage\\n  ADD COLUMN');
     expect(telemetry).toContain("'Pico | Binary Lab': 'binary'");
-    expect(api).toContain('cpu_studio_seconds,binary_lab_seconds,traffic_storm_seconds,sql_playground_seconds FROM pico_usage');
+    expect(api).toContain('SELECT * FROM pico_usage WHERE visitor_id=?');
   });
   it('includes Traffic Storm D1 migration, consented time tracking, and the API column', () => {
     const migration=readFileSync(new URL('../migrations/0004_traffic_storm_usage.sql',import.meta.url),'utf8');
@@ -64,14 +65,14 @@ describe('Pico usage validation', () => {
     expect(telemetry).toContain("'Pico | Traffic Storm': 'traffic'");
     expect(title).toContain("'Pico | Traffic Storm'");
     expect(api).toContain("traffic:'traffic_storm_seconds'");
-    expect(api).toContain('input.entries.length > 8');
+    expect(api).toContain('input.entries.length > Object.keys(WORKSPACE_COLUMNS).length');
     expect(telemetry).toContain('if (!choice?.analytics) return;');
     expect(telemetry).toContain('!document.hidden && document.hasFocus()');
   });
-  it('rejects nine entries, while allowing eight unique workspace counters', () => {
-    const eight=Object.keys(WORKSPACE_COLUMNS).map(workspace => ({workspace, seconds:1}));
-    expect(validateBatch({batchId:id,entries:eight})).toEqual({id,entries:eight});
-    expect(validateBatch({batchId:id,entries:[...eight,{workspace:'traffic',seconds:1}]})).toBeNull();
+  it('rejects ten entries, while allowing nine unique workspace counters', () => {
+    const nine=Object.keys(WORKSPACE_COLUMNS).map(workspace => ({workspace, seconds:1}));
+    expect(validateBatch({batchId:id,entries:nine})).toEqual({id,entries:nine});
+    expect(validateBatch({batchId:id,entries:[...nine,{workspace:'traffic',seconds:1}]})).toBeNull();
     expect(validateBatch({batchId:id,entries:[{workspace:'traffic',seconds:1},{workspace:'traffic',seconds:1}]})).toBeNull();
   });
   it('includes the SQL Playground migration and consented tracking',()=>{
@@ -82,6 +83,21 @@ describe('Pico usage validation', () => {
     expect(telemetry).toContain("'Pico | SQL Playground': 'sql'");
     expect(api).toContain("sql:'sql_playground_seconds'");
     expect(telemetry).toContain('if (!choice?.analytics) return;');
+  });
+  it('adds Algorithm Visualizer active-time tracking without collecting algorithm contents',()=>{
+    const migration=readFileSync(new URL('../migrations/0006_algorithm_visualizer_usage.sql',import.meta.url),'utf8');
+    const telemetry=readFileSync(new URL('../src/telemetry/PicoTelemetry.tsx',import.meta.url),'utf8');
+    const api=readFileSync(new URL('../functions/api/usage.ts',import.meta.url),'utf8');
+    expect(migration).toContain('ALTER TABLE pico_usage');
+    expect(migration).toContain('algorithm_visualizer_seconds INTEGER NOT NULL DEFAULT 0');
+    expect(migration).not.toContain('DROP TABLE');
+    expect(telemetry).toContain("'Pico | Algorithm Visualizer': 'algorithm'");
+    expect(telemetry).toContain('if (!choice?.analytics) return;');
+    expect(telemetry).toContain('!document.hidden && document.hasFocus()');
+    expect(api).toContain("algorithm:'algorithm_visualizer_seconds'");
+    expect(api).toContain('parsed.entries.map');
+    expect(validateBatch({batchId:id,entries:[{workspace:'algorithm',seconds:20}]})).toEqual({id,entries:[{workspace:'algorithm',seconds:20}]});
+    expect(validateBatch({batchId:id,entries:[{workspace:'algorithm',seconds:61}]})).toBeNull();
   });
   it('rejects duplicate workspaces', () => {
     expect(validateBatch({batchId:id,entries:[
