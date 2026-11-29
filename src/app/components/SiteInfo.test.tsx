@@ -49,14 +49,15 @@ it('opens Pico Team above the preserved home and keeps founder/concept content',
   const dialog = host.querySelector<HTMLElement>('.site-info-dialog')!;
   const cards = [...dialog.querySelectorAll('.author-card')];
   expect(cards.map(card => card.querySelector('h3')?.textContent)).toEqual([
-    'Muhammad Mustaqim', 'Amar Ayache', 'Mohamed Hamza', 'Mithunan Yogeswaran', 'Coming soon...',
+    'Muhammad Mustaqim', 'Amar Ayache', 'Mohamed Hamza', 'Mithunan Yogeswaran', 'Maro Ikede', 'Omar Fakhreldin',
   ]);
   expect(cards.map(card => card.querySelector('.author-description')?.textContent)).toEqual([
     'I manage Pico’s deployments and help build new features with Amar’s approval. We also consider suggestions from our concept developers.',
     'Mustaqim and I build Pico side by side, review changes, and merge pull requests. We also consider suggestions from our concept developers.',
     'I bring new ideas for Pico and share practical ways to make it better, reach more people, and grow into a product used around the world.',
     'I work with Hamza to explore new ideas and suggest improvements to Pico’s features and user experience, helping it grow worldwide.',
-    'Another spot for a future Pico concept developer.',
+    'I contribute new feature ideas and suggest improvements to Pico’s tools, helping make them easier and more useful for students.',
+    'I assist Pico’s media managers with content ideas, post planning and promotional campaigns for TikTok and Instagram.',
   ]);
   expect(cards.map(card => [...card.querySelectorAll('.author-roles li')].map(role => role.textContent))).toEqual([
     ['Head of Deployment', 'Backend Dev', 'Media Manager'],
@@ -64,10 +65,12 @@ it('opens Pico Team above the preserved home and keeps founder/concept content',
     ['Concept Developer', 'Outreach'],
     ['Concept Developer', 'UX Feedback'],
     ['Concept Developer'],
+    ['Media Planning Assistant'],
   ]);
-  expect(cards.map(card => card.classList.contains('author-card--founder'))).toEqual([true, true, false, false, false]);
-  expect([...dialog.querySelectorAll('.team-group-title')].map(heading => heading.textContent)).toEqual(['Co-founders', 'Concept Developers']);
-  expect(dialog.textContent).not.toMatch(/11BR|11BB/);
+  expect(cards.map(card => card.classList.contains('author-card--founder'))).toEqual([true, true, false, false, false, false]);
+  expect([...dialog.querySelectorAll('.team-group-title')].map(heading => heading.textContent)).toEqual(['Co-founders', 'Concept Developers', 'Media']);
+  expect(dialog.querySelector('.author-card--media h3')?.textContent).toBe('Omar Fakhreldin');
+  expect(dialog.textContent).not.toMatch(/11BR|11BB|Coming soon/);
   expect(dialog.querySelectorAll('.site-info-links, .site-info-toc')).toHaveLength(0);
   expect(dialog.querySelectorAll('a[href^="#"]')).toHaveLength(0);
   expect([...host.querySelectorAll<HTMLAnchorElement>('.pico-home .site-info-links a')].map(link => link.getAttribute('href'))).toEqual([

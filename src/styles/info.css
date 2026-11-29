@@ -160,7 +160,10 @@
   line-height: 1.4;
   letter-spacing: -.025em;
 }
-.site-info-page .team-group-title--concept { margin-top: 12px; }
+.site-info-page :is(.team-group-title--concept, .team-group-title--media) { margin-top: 12px; }
+@media (min-width: 1081px) {
+  .site-info-page .author-grid > .author-card.author-card--media { grid-column: span 3; }
+}
 .site-info-page .author-card {
   display: flex;
   flex-direction: column;
