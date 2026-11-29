@@ -27,6 +27,7 @@ function AppBootReady() {
   useLayoutEffect(() => {
     document.querySelector('.pico-initial-home-loading')?.remove();
     document.querySelector('.pico-initial-traffic-loading')?.remove();
+    document.querySelector('.pico-initial-algorithm-loading')?.remove();
   }, []);
   return <App />;
 }
@@ -48,6 +49,7 @@ const isHomePage = (window.location.pathname === '/' || window.location.pathname
 function directVisualWorkspace(pathname: string, search: string): VisualWorkspace | null {
   switch (workspaceFromLocation(pathname, search)) {
     case 'flowchart': return 'Flowchart Builder';
+    case 'algorithm': return 'Algorithm Visualizer';
     case 'logic': return 'Logic Sim';
     case 'cpu': return 'CPU Studio';
     case 'binary': return 'Binary Lab';

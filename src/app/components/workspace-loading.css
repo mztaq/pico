@@ -31,11 +31,35 @@
 .pico-load-toolbar-label{width:112px;height:14px}
 .pico-load-visual-grid{flex:1;display:grid;min-height:0}
 .pico-load-flowchart-grid{grid-template-columns:214px minmax(0,1fr) 262px}
-.pico-load-algorithm{width:min(900px,calc(100% - 40px));margin:24px auto 0}
-.pico-load-algorithm-title{width:38%;height:28px;margin-bottom:16px}
-.pico-load-algorithm-bars{height:320px;display:flex;align-items:end;gap:12px;padding:20px;border:1px solid var(--pico-load-border);border-radius:20px;background:var(--pico-load-surface)}
-.pico-load-algorithm-bar{flex:1;border-radius:7px 7px 2px 2px}
-.pico-load-algorithm-actions{display:flex;gap:12px;margin-top:16px}
+.pico-load-stage[data-loading-workspace="Algorithm Visualizer"]{
+  --pico-load-surface:color-mix(in srgb,var(--pico-boot-bg,#1e1e2e) 96%,var(--pico-boot-accent,#cba6f7) 4%);
+  --pico-load-border:color-mix(in srgb,var(--pico-boot-bg,#1e1e2e) 85%,var(--pico-boot-accent,#cba6f7) 15%);
+  --pico-load-shimmer-a:color-mix(in srgb,var(--pico-boot-bg,#1e1e2e) 86%,var(--pico-boot-accent,#cba6f7) 14%);
+  --pico-load-shimmer-b:color-mix(in srgb,var(--pico-boot-bg,#1e1e2e) 68%,var(--pico-boot-accent,#cba6f7) 32%);
+  background:var(--pico-boot-bg,#1e1e2e);
+}
+.pico-load-stage[data-loading-workspace="Algorithm Visualizer"] .pico-load-topbar{flex:0 0 52px;min-height:52px;background:var(--pico-boot-bg,#1e1e2e)}
+.pico-load-algorithm{flex:1;min-height:0;width:100%;padding:10px 14px 14px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.pico-load-algorithm-toolbar,.pico-load-algorithm-selects,.pico-load-algorithm-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pico-load-algorithm-toolbar{justify-content:space-between;padding:2px 0 3px}
+.pico-load-algorithm-control{height:38px;border-radius:8px}
+.pico-load-algorithm-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(350px,27%);gap:12px}
+.pico-load-algorithm-chart,.pico-load-algorithm-reference{min-width:0;border:1px solid var(--pico-load-border);border-radius:8px;background:var(--pico-load-surface)}
+.pico-load-algorithm-chart{display:flex;flex-direction:column;padding:16px 12px 8px;min-height:clamp(330px,65vh,690px)}
+.pico-load-algorithm-bars{flex:1;min-height:260px;display:flex;align-items:end;gap:5px;padding-inline:2px;border-bottom:1px solid var(--pico-load-border)}
+.pico-load-algorithm-bar{flex:1;min-width:0;border-radius:5px 5px 0 0}
+.pico-load-algorithm-indexes{display:flex;padding-top:6px;min-height:19px}
+.pico-load-algorithm-indexes>span{flex:1;min-width:0;display:flex;justify-content:center}
+.pico-load-algorithm-index{width:9px;height:9px;border-radius:2px}
+.pico-load-algorithm-reference{padding:18px;display:flex;flex-direction:column;gap:12px}
+.pico-load-algorithm-name{width:45%;height:24px}
+.pico-load-algorithm-description{width:95%;height:14px}
+.pico-load-algorithm-metrics{display:flex;gap:20px}
+.pico-load-algorithm-metric{width:33%;height:23px}
+.pico-load-algorithm-code{padding:12px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--pico-load-border);border-radius:8px}
+.pico-load-algorithm-code-line{height:13px;border-radius:3px}
+@media(max-width:1000px){.pico-load-algorithm-grid{grid-template-columns:minmax(0,1fr);min-height:max-content}.pico-load-algorithm-chart{min-height:430px}}
+@media(max-width:620px){.pico-load-algorithm{padding:8px}.pico-load-algorithm-toolbar,.pico-load-algorithm-selects,.pico-load-algorithm-actions{gap:5px}.pico-load-algorithm-chart{padding:10px 6px 6px;min-height:320px}.pico-load-algorithm-bars{gap:2px;min-height:240px}.pico-load-algorithm-reference{padding:14px}}
 .pico-load-logic-grid{grid-template-columns:226px minmax(0,1fr) 250px}
 .pico-load-palette,.pico-load-inspector{min-height:0;overflow:hidden;padding:20px 14px;background:var(--pico-load-surface)}
 .pico-load-palette{border-right:1px solid var(--pico-load-border)}
@@ -119,7 +143,7 @@
 }
 @media(prefers-reduced-motion:reduce){.pico-load-shimmer{animation:none;background:var(--pico-load-shimmer-a)}}
 
-/* Workspace selection home: two code cards, four visual labs, two data labs. */
+/* Workspace selection home: two code cards, five visual labs, two data labs. */
 .pico-load-home-layout{height:100%;overflow-y:auto;overflow-x:hidden}
 .pico-load-home-nav{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc(50% - 540px))}
 .pico-load-home-nav-theme{width:76px;height:32px}
@@ -168,7 +192,7 @@
  .pico-load-home-card-info{padding:16px}
 }
 
-/* Four visual workspaces, two columns for consistent card proportions. */
+/* Visual workspaces, two columns for consistent card proportions. */
 .pico-load-home-section--visual .pico-load-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:640px){.pico-load-home-section--visual .pico-load-home-grid{grid-template-columns:minmax(0,1fr)}}
 /* Traffic Storm starts with one hacker-name field, not CPU registers or controls.

@@ -47,6 +47,10 @@
           }
         } catch { /* Name entry is the fallback when storage is disabled. */ }
       }
+      if (/^\/app\/algorithm\/?$/.test(location.pathname) ||
+          (/^\/app\/?$/.test(location.pathname) && new URLSearchParams(location.search).get('tool') === 'algorithm')) {
+        document.documentElement.classList.add('pico-initial-algorithm-route');
+      }
       // Resolve the saved workspace theme before React and its CSS load.
       if (document.documentElement.classList.contains('pico-app-route')) {
         const backgrounds = {"high-contrast-red":"#000000","high-contrast-blue":"#000000","high-contrast-yellow":"#000000","high-contrast-spectrum":"#000000","high-contrast-sunset":"#000000","high-contrast-violet":"#000000","high-contrast-ocean":"#000000","high-contrast-ink":"#ffffff","high-contrast-forest":"#ffffff","high-contrast-dark":"#000000","high-contrast-light":"#ffffff","dark-plus":"#1e1e1e","light-plus":"#ffffff","dracula":"#282a36","monokai":"#272822","one-dark":"#282c34","one-light":"#fafafa","nord":"#2e3440","tokyo-night":"#1a1b26","catppuccin-mocha":"#1e1e2e","catppuccin-latte":"#eff1f5","gruvbox-dark":"#282828","solarized-dark":"#002b36","solarized-light":"#fdf6e3","github-dark":"#0d1117","github-light":"#ffffff","ayu-mirage":"#1f2430","night-owl":"#011627","palenight":"#292d3e","rose-pine":"#191724","synthwave-84":"#262335","cobalt2":"#193549","everforest":"#2d353b","kanagawa":"#1f1f28"};
@@ -71,6 +75,48 @@
       }
     </script>
     <style>
+      /* Algorithm Visualizer first paint mirrors the React skeleton. */
+      .pico-initial-algorithm-loading{display:none;position:fixed;inset:0;z-index:1001;height:100dvh;overflow:hidden}
+      .pico-initial-algorithm-route .pico-initial-algorithm-loading{display:block}
+      .pico-initial-algorithm-loading *{box-sizing:border-box}
+      .pico-initial-algorithm-loading .pico-load-layout{height:100%;display:flex;flex-direction:column;min-height:0}
+      .pico-initial-algorithm-loading .pico-load-topbar{padding:0 18px;display:flex;align-items:center;border-bottom:1px solid var(--pico-load-border)}
+      .pico-initial-algorithm-loading .pico-load-brand{display:flex;align-items:center;gap:10px}
+      .pico-initial-algorithm-loading .pico-load-mark{width:27px;height:27px;border-radius:7px}
+      .pico-initial-algorithm-loading .pico-load-wordmark{width:66px;height:19px}
+      .pico-initial-algorithm-loading .pico-load-shimmer{background:linear-gradient(105deg,var(--pico-load-shimmer-a) 20%,var(--pico-load-shimmer-b) 42%,var(--pico-load-shimmer-a) 64%);background-size:220% 100%;border-radius:6px;animation:pico-workspace-shimmer 1.65s ease-in-out infinite}
+      @keyframes pico-workspace-shimmer{to{background-position-x:-220%}}
+      @media(prefers-reduced-motion:reduce){.pico-initial-algorithm-loading .pico-load-shimmer{animation:none}}
+.pico-initial-algorithm-loading{
+  --pico-load-surface:color-mix(in srgb,var(--pico-boot-bg,#1e1e2e) 96%,var(--pico-boot-accent,#cba6f7) 4%);
+  --pico-load-border:color-mix(in srgb,var(--pico-boot-bg,#1e1e2e) 85%,var(--pico-boot-accent,#cba6f7) 15%);
+  --pico-load-shimmer-a:color-mix(in srgb,var(--pico-boot-bg,#1e1e2e) 86%,var(--pico-boot-accent,#cba6f7) 14%);
+  --pico-load-shimmer-b:color-mix(in srgb,var(--pico-boot-bg,#1e1e2e) 68%,var(--pico-boot-accent,#cba6f7) 32%);
+  background:var(--pico-boot-bg,#1e1e2e);
+}
+.pico-initial-algorithm-loading .pico-load-topbar{flex:0 0 52px;min-height:52px;background:var(--pico-boot-bg,#1e1e2e)}
+.pico-load-algorithm{flex:1;min-height:0;width:100%;padding:10px 14px 14px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.pico-load-algorithm-toolbar,.pico-load-algorithm-selects,.pico-load-algorithm-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pico-load-algorithm-toolbar{justify-content:space-between;padding:2px 0 3px}
+.pico-initial-algorithm-loading .pico-load-algorithm-control{height:38px;border-radius:8px}
+.pico-load-algorithm-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(350px,27%);gap:12px}
+.pico-load-algorithm-chart,.pico-load-algorithm-reference{min-width:0;border:1px solid var(--pico-load-border);border-radius:8px;background:var(--pico-load-surface)}
+.pico-load-algorithm-chart{display:flex;flex-direction:column;padding:16px 12px 8px;min-height:clamp(330px,65vh,690px)}
+.pico-load-algorithm-bars{flex:1;min-height:260px;display:flex;align-items:end;gap:5px;padding-inline:2px;border-bottom:1px solid var(--pico-load-border)}
+.pico-initial-algorithm-loading .pico-load-algorithm-bar{flex:1;min-width:0;border-radius:5px 5px 0 0}
+.pico-load-algorithm-indexes{display:flex;padding-top:6px;min-height:19px}
+.pico-load-algorithm-indexes>span{flex:1;min-width:0;display:flex;justify-content:center}
+.pico-initial-algorithm-loading .pico-load-algorithm-index{width:9px;height:9px;border-radius:2px}
+.pico-load-algorithm-reference{padding:18px;display:flex;flex-direction:column;gap:12px}
+.pico-load-algorithm-name{width:45%;height:24px}
+.pico-load-algorithm-description{width:95%;height:14px}
+.pico-load-algorithm-metrics{display:flex;gap:20px}
+.pico-load-algorithm-metric{width:33%;height:23px}
+.pico-load-algorithm-code{padding:12px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--pico-load-border);border-radius:8px}
+.pico-load-algorithm-code-line{height:13px;border-radius:3px}
+@media(max-width:1000px){.pico-load-algorithm-grid{grid-template-columns:minmax(0,1fr);min-height:max-content}.pico-load-algorithm-chart{min-height:430px}}
+@media(max-width:620px){.pico-load-algorithm{padding:8px}.pico-load-algorithm-toolbar,.pico-load-algorithm-selects,.pico-load-algorithm-actions{gap:5px}.pico-load-algorithm-chart{padding:10px 6px 6px;min-height:320px}.pico-load-algorithm-bars{gap:2px;min-height:240px}.pico-load-algorithm-reference{padding:14px}}
+
       /* Direct Traffic Storm first paint: its actual alias entry, not CPU Studio. */
       .pico-initial-traffic-loading{display:none;position:fixed;inset:0;z-index:1001;height:100dvh;overflow:hidden;background:var(--pico-boot-bg,#1e1e2e)}
       .pico-initial-traffic-route .pico-initial-traffic-loading{display:block}
@@ -222,6 +268,28 @@
             <div class="pico-initial-home-card"><div class="pico-initial-home-card-art"><div class="pico-skeleton"></div></div><div class="pico-initial-home-card-copy"><div class="pico-skeleton"></div><div class="pico-skeleton"></div><div class="pico-skeleton"></div></div></div>
           </div></div>
           <div class="pico-initial-home-group pico-initial-home-data"><div class="pico-initial-home-group-head"><div class="pico-skeleton"></div><div class="pico-skeleton"></div></div><div class="pico-initial-home-cards"><div class="pico-initial-home-card"><div class="pico-initial-home-card-art"><div class="pico-skeleton"></div></div><div class="pico-initial-home-card-copy"><div class="pico-skeleton"></div><div class="pico-skeleton"></div><div class="pico-skeleton"></div></div></div><div class="pico-initial-home-card"><div class="pico-initial-home-card-art"><div class="pico-skeleton"></div></div><div class="pico-initial-home-card-copy"><div class="pico-skeleton"></div><div class="pico-skeleton"></div><div class="pico-skeleton"></div></div></div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="pico-initial-algorithm-loading" role="status" aria-label="Opening Algorithm Visualizer">
+      <div class="pico-load-layout" aria-hidden="true">
+        <div class="pico-load-topbar"><div class="pico-load-brand"><div class="pico-load-shimmer pico-load-mark"></div><div class="pico-load-shimmer pico-load-wordmark"></div></div></div>
+        <div class="pico-load-algorithm">
+          <div class="pico-load-algorithm-toolbar">
+            <div class="pico-load-algorithm-selects"><div class="pico-load-shimmer pico-load-algorithm-control" style="width:174px"></div><div class="pico-load-shimmer pico-load-algorithm-control" style="width:104px"></div></div>
+            <div class="pico-load-algorithm-actions"><div class="pico-load-shimmer pico-load-algorithm-control" style="width:100px"></div><div class="pico-load-shimmer pico-load-algorithm-control" style="width:76px"></div><div class="pico-load-shimmer pico-load-algorithm-control" style="width:76px"></div><div class="pico-load-shimmer pico-load-algorithm-control" style="width:112px"></div><div class="pico-load-shimmer pico-load-algorithm-control" style="width:84px"></div></div>
+          </div>
+          <div class="pico-load-algorithm-grid">
+            <div class="pico-load-algorithm-chart">
+              <div class="pico-load-algorithm-bars"><div class="pico-load-shimmer pico-load-algorithm-bar" style="height:36%"></div><div class="pico-load-shimmer pico-load-algorithm-bar" style="height:58%"></div><div class="pico-load-shimmer pico-load-algorithm-bar" style="height:44%"></div><div class="pico-load-shimmer pico-load-algorithm-bar" style="height:76%"></div><div class="pico-load-shimmer pico-load-algorithm-bar" style="height:49%"></div><div class="pico-load-shimmer pico-load-algorithm-bar" style="height:65%"></div><div class="pico-load-shimmer pico-load-algorithm-bar" style="height:32%"></div><div class="pico-load-shimmer pico-load-algorithm-bar" style="height:54%"></div><div class="pico-load-shimmer pico-load-algorithm-bar" style="height:82%"></div><div class="pico-load-shimmer pico-load-algorithm-bar" style="height:40%"></div><div class="pico-load-shimmer pico-load-algorithm-bar" style="height:69%"></div><div class="pico-load-shimmer pico-load-algorithm-bar" style="height:27%"></div><div class="pico-load-shimmer pico-load-algorithm-bar" style="height:88%"></div><div class="pico-load-shimmer pico-load-algorithm-bar" style="height:56%"></div><div class="pico-load-shimmer pico-load-algorithm-bar" style="height:38%"></div><div class="pico-load-shimmer pico-load-algorithm-bar" style="height:73%"></div><div class="pico-load-shimmer pico-load-algorithm-bar" style="height:47%"></div><div class="pico-load-shimmer pico-load-algorithm-bar" style="height:63%"></div></div>
+              <div class="pico-load-algorithm-indexes"><span><div class="pico-load-shimmer pico-load-algorithm-index"></div></span><span><div class="pico-load-shimmer pico-load-algorithm-index"></div></span><span><div class="pico-load-shimmer pico-load-algorithm-index"></div></span><span><div class="pico-load-shimmer pico-load-algorithm-index"></div></span><span><div class="pico-load-shimmer pico-load-algorithm-index"></div></span><span><div class="pico-load-shimmer pico-load-algorithm-index"></div></span><span><div class="pico-load-shimmer pico-load-algorithm-index"></div></span><span><div class="pico-load-shimmer pico-load-algorithm-index"></div></span><span><div class="pico-load-shimmer pico-load-algorithm-index"></div></span><span><div class="pico-load-shimmer pico-load-algorithm-index"></div></span><span><div class="pico-load-shimmer pico-load-algorithm-index"></div></span><span><div class="pico-load-shimmer pico-load-algorithm-index"></div></span><span><div class="pico-load-shimmer pico-load-algorithm-index"></div></span><span><div class="pico-load-shimmer pico-load-algorithm-index"></div></span><span><div class="pico-load-shimmer pico-load-algorithm-index"></div></span><span><div class="pico-load-shimmer pico-load-algorithm-index"></div></span><span><div class="pico-load-shimmer pico-load-algorithm-index"></div></span><span><div class="pico-load-shimmer pico-load-algorithm-index"></div></span></div>
+            </div>
+            <div class="pico-load-algorithm-reference">
+              <div class="pico-load-shimmer pico-load-algorithm-name"></div><div class="pico-load-shimmer pico-load-algorithm-description"></div>
+              <div class="pico-load-algorithm-metrics"><div class="pico-load-shimmer pico-load-algorithm-metric"></div><div class="pico-load-shimmer pico-load-algorithm-metric"></div></div>
+              <div class="pico-load-algorithm-code"><div class="pico-load-shimmer pico-load-algorithm-code-line" style="width:69%"></div><div class="pico-load-shimmer pico-load-algorithm-code-line" style="width:43%"></div><div class="pico-load-shimmer pico-load-algorithm-code-line" style="width:83%"></div><div class="pico-load-shimmer pico-load-algorithm-code-line" style="width:76%"></div><div class="pico-load-shimmer pico-load-algorithm-code-line" style="width:67%"></div><div class="pico-load-shimmer pico-load-algorithm-code-line" style="width:86%"></div><div class="pico-load-shimmer pico-load-algorithm-code-line" style="width:80%"></div><div class="pico-load-shimmer pico-load-algorithm-code-line" style="width:70%"></div><div class="pico-load-shimmer pico-load-algorithm-code-line" style="width:41%"></div><div class="pico-load-shimmer pico-load-algorithm-code-line" style="width:30%"></div></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -7,17 +7,17 @@ function Placeholder({ className = '', style }: { className?: string; style?: Re
   return <div className={`pico-load-shimmer ${className}`} style={style} />;
 }
 
-function LoadingTopbar() {
+function LoadingTopbar({ minimal = false }: { minimal?: boolean }) {
   return <div className="pico-load-topbar">
     <div className="pico-load-brand" aria-hidden="true">
       <Placeholder className="pico-load-mark" />
       <Placeholder className="pico-load-wordmark" />
     </div>
-    <div className="pico-load-top-actions" aria-hidden="true">
+    {!minimal && <div className="pico-load-top-actions" aria-hidden="true">
       <Placeholder className="pico-load-action" />
       <Placeholder className="pico-load-action pico-load-action-short" />
       <Placeholder className="pico-load-square" />
-    </div>
+    </div>}
   </div>;
 }
 
@@ -141,9 +141,27 @@ function BinarySkeleton() {
 
 function AlgorithmSkeleton() {
   return <div className="pico-load-algorithm">
-    <Placeholder className="pico-load-algorithm-title" />
-    <div className="pico-load-algorithm-bars">{[36, 58, 44, 76, 49, 65, 32, 54].map((height, index) => <Placeholder key={index} className="pico-load-algorithm-bar" style={{ height: `${height}%` }} />)}</div>
-    <div className="pico-load-algorithm-actions"><Placeholder className="pico-load-action" /><Placeholder className="pico-load-action" /></div>
+    <div className="pico-load-algorithm-toolbar">
+      <div className="pico-load-algorithm-selects">
+        <Placeholder className="pico-load-algorithm-control" style={{ width: 174 }} />
+        <Placeholder className="pico-load-algorithm-control" style={{ width: 104 }} />
+      </div>
+      <div className="pico-load-algorithm-actions">
+        {[100,76,76,112,84].map((width, index) => <Placeholder className="pico-load-algorithm-control" key={index} style={{ width }} />)}
+      </div>
+    </div>
+    <div className="pico-load-algorithm-grid">
+      <div className="pico-load-algorithm-chart">
+        <div className="pico-load-algorithm-bars">{[36,58,44,76,49,65,32,54,82,40,69,27,88,56,38,73,47,63].map((height, index) => <Placeholder key={index} className="pico-load-algorithm-bar" style={{ height: `${height}%` }} />)}</div>
+        <div className="pico-load-algorithm-indexes">{Array.from({ length: 18 }, (_, index) => <span key={index}><Placeholder className="pico-load-algorithm-index" /></span>)}</div>
+      </div>
+      <div className="pico-load-algorithm-reference">
+        <Placeholder className="pico-load-algorithm-name" />
+        <Placeholder className="pico-load-algorithm-description" />
+        <div className="pico-load-algorithm-metrics"><Placeholder className="pico-load-algorithm-metric" /><Placeholder className="pico-load-algorithm-metric" /></div>
+        <div className="pico-load-algorithm-code">{[69,43,83,76,67,86,80,70,41,30].map((width, index) => <Placeholder key={index} className="pico-load-algorithm-code-line" style={{ width: `${width}%` }} />)}</div>
+      </div>
+    </div>
   </div>;
 }
 
@@ -218,7 +236,7 @@ export function WorkspaceLoading({ workspace }: { workspace: VisualWorkspace }) 
   return <div className="pico-load-stage" data-loading-workspace={workspace} data-storm-loading={workspace === 'Traffic Storm' ? (returningToStorm ? 'dashboard' : 'alias') : undefined} role="status" aria-live="polite" aria-label={`Opening ${workspace}`}>
     <span className="pico-load-screenreader">Opening {workspace}…</span>
     <div className="pico-load-layout" aria-hidden="true">
-      <LoadingTopbar />
+      <LoadingTopbar minimal={workspace === 'Algorithm Visualizer'} />
       {workspace === 'Flowchart Builder' ? <FlowchartSkeleton /> :
        workspace === 'Algorithm Visualizer' ? <AlgorithmSkeleton /> :
        workspace === 'Logic Sim' ? <LogicSkeleton /> :

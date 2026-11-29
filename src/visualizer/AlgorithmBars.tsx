@@ -24,6 +24,19 @@ export function interpolatePosition(from: number, to: number, fraction: number):
   return from + (to - from) * Math.max(0, Math.min(1, fraction));
 }
 
+/** Round the upper corners only, keeping the baseline flat. */
+export function traceBarShape(context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number): void {
+  const radius = Math.max(0, Math.min(5, width / 2, height / 2));
+  context.beginPath();
+  context.moveTo(x, y + height);
+  context.lineTo(x, y + radius);
+  context.quadraticCurveTo(x, y, x + radius, y);
+  context.lineTo(x + width - radius, y);
+  context.quadraticCurveTo(x + width, y, x + width, y + radius);
+  context.lineTo(x + width, y + height);
+  context.closePath();
+}
+
 type Props = { frame: VisualizationFrame; theme: PicoTheme; trace: readonly VisualizationFrame[]; duration: number; complete: boolean };
 type Renderer = { update(props: Props): void; dispose(): void };
 
@@ -78,12 +91,13 @@ function makeRenderer(canvas: HTMLCanvasElement, context: CanvasRenderingContext
       const barWidth = Math.max(.25, slot - gap);
       const top = height - h;
       context.fillStyle = paint.colors[mark]!;
-      context.fillRect(left, top, barWidth, h);
+      traceBarShape(context, left, top, barWidth, h);
+      context.fill();
       if (sweeping && mark === 1) {
         const local = now - sweepStart - state.positions[id]! / Math.max(1, count - 1) * 550;
         if (local > 0 && local < 350) {
           context.fillStyle = 'rgba(170,255,211,' + (.36 * Math.sin(local / 350 * Math.PI)) + ')';
-          context.fillRect(left, top, barWidth, h);
+          context.fill();
         }
       }
       if (showValues && h >= 20) {
