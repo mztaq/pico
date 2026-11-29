@@ -333,7 +333,8 @@ it('opens the Algorithm Visualizer without redundant header labels',async()=>{
  expect(container.querySelectorAll('.algorithm-bars canvas')).toHaveLength(1);
  const codeRows = [...container.querySelectorAll('.algorithm-code-line')];
  expect(codeRows.length).toBe(10);
- expect(codeRows[0]?.textContent).toContain('for end');
+ expect(codeRows[0]?.textContent?.trim()).toBe('for i in range(len(array) - 1):');
+ expect(codeRows[2]?.textContent?.trim()).toBe('for j in range(len(array) - 1 - i):');
  expect(codeRows.at(-1)?.textContent).toContain('break');
  expect(container.querySelector('[aria-label="Next step"]')?.textContent).toContain('Step');
  const size = container.querySelector<HTMLSelectElement>('[aria-label="Array size"]')!;

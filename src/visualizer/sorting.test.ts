@@ -155,3 +155,14 @@ describe('live algorithm values', () => {
     expect(createAlgorithmFrames(input, 'linear-search', 99).at(-1)?.readout?.value).toBe('Not found');
   });
 });
+
+describe('beginner-friendly bubble sort example', () => {
+  it('uses i and j loops with an early-exit swap flag', () => {
+    const code = ALGORITHM_INFO.bubble.python.split('\n').map(line => line.trim());
+    expect(code).toEqual(["for i in range(len(array) - 1):","swapped = False","for j in range(len(array) - 1 - i):","if array[j] > array[j + 1]:","temp = array[j]","array[j] = array[j + 1]","array[j + 1] = temp","swapped = True","if not swapped:","break"]);
+    const frames = createAlgorithmFrames([10, 20, 30, 40], 'bubble');
+    expect(frames.filter(frame => frame.operation === 'compare')).toHaveLength(3);
+    expect(frames.filter(frame => frame.operation === 'move')).toHaveLength(0);
+    expect(frames.at(-1)?.values).toEqual([10, 20, 30, 40]);
+  });
+});
