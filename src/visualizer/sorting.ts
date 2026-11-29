@@ -1,6 +1,9 @@
 export type SortAlgorithm = 'bubble' | 'selection' | 'insertion';
 export type AlgorithmId = 'linear-search' | 'bubble' | 'total' | 'count' | 'maximum' | 'minimum' | 'average' | 'selection' | 'insertion';
 
+export const SORTING_ALGORITHMS = ['bubble', 'selection', 'insertion'] as const satisfies readonly AlgorithmId[];
+export const OTHER_ALGORITHMS = ['linear-search', 'total', 'count', 'maximum', 'minimum', 'average'] as const satisfies readonly AlgorithmId[];
+
 export interface AlgorithmFrame {
   values: number[];
   active: number[];
@@ -21,7 +24,7 @@ export interface AlgorithmInfo {
 }
 
 export const ALGORITHM_INFO: Record<AlgorithmId, AlgorithmInfo> = {
-  'linear-search': { name: 'Linear search', description: 'Check each item in order until the target is found or the list ends.', complexity: 'O(n) time · O(1) space', python: 'for index in range(len(data)):\n    if data[index] == target:\n        return index\nreturn -1' },
+  'linear-search': { name: 'Linear search', description: 'Check each item in order until the target is found or the list ends.', complexity: 'O(n) time · O(1) space', python: 'result = -1\nfor index in range(len(data)):\n    if data[index] == target:\n        result = index\n        break' },
   bubble: { name: 'Bubble sort', description: 'Compare neighboring values and move the larger one toward the end.', complexity: 'O(n²) time · O(1) space', python: 'for end in range(len(data) - 1, 0, -1):\n    swapped = False\n    for index in range(end):\n        if data[index] > data[index + 1]:\n            temp = data[index]\n            data[index] = data[index + 1]\n            data[index + 1] = temp\n            swapped = True\n    if not swapped:\n        break' },
   total: { name: 'Totalling', description: 'Add each item to a running total, starting from zero.', complexity: 'O(n) time · O(1) space', python: 'total = 0\nfor value in data:\n    total = total + value' },
   count: { name: 'Counting', description: 'Visit every item and increase a counter when it meets a condition.', complexity: 'O(n) time · O(1) space', python: 'count = 0\nfor value in data:\n    if value >= threshold:\n        count = count + 1' },
@@ -41,15 +44,19 @@ export function createAlgorithmFrames(input: readonly number[], algorithm: Algor
   const frames: AlgorithmFrame[] = [{ values: [...values], active: [], sorted: [], label: 'Ready to begin.', variables: [] }];
   const add = (active: number[], sorted: number[], label: string, variables: string[], codeLines: readonly number[] = []) => frames.push({ values: [...values], active, sorted: [...sorted], label, variables, codeLines });
   const visited = new Set<number>();
+  if (!values.length && (algorithm === 'average' || algorithm === 'maximum' || algorithm === 'minimum')) {
+    add([], [], 'No values to process.', ['result = undefined']);
+    return frames;
+  }
 
   if (algorithm === 'linear-search') {
     let found = -1;
     for (let index = 0; index < values.length; index++) {
       visited.add(index);
-      add([index], [...visited], `Check item ${index + 1}: ${values[index]} ${values[index] === target ? 'matches' : 'does not match'} ${target}.`, [`index = ${index}`, `target = ${target}`], values[index] === target ? [1, 2] : [1]);
+      add([index], [...visited], `Check item ${index + 1}: ${values[index]} ${values[index] === target ? 'matches' : 'does not match'} ${target}.`, [`index = ${index}`, `target = ${target}`], values[index] === target ? [2, 3, 4] : [2]);
       if (values[index] === target) { found = index; break; }
     }
-    add(found < 0 ? [] : [found], found < 0 ? [...visited] : [found], found < 0 ? `${target} was not found in the list.` : `Found ${target} at position ${found + 1}.`, [`result = ${found < 0 ? 'not found' : found}`, `checks = ${visited.size}`], found < 0 ? [3] : [2]);
+    add([], found < 0 ? [] : [found], found < 0 ? `${target} was not found in the list.` : `Found ${target} at position ${found + 1}.`, [`result = ${found < 0 ? 'not found' : found}`, `checks = ${visited.size}`], found < 0 ? [] : [3, 4]);
   } else if (algorithm === 'total' || algorithm === 'average') {
     let total = 0;
     values.forEach((value, index) => {
@@ -60,13 +67,13 @@ export function createAlgorithmFrames(input: readonly number[], algorithm: Algor
     add([], values.map((_, index) => index), algorithm === 'average' ? `Average = ${total} ÷ ${values.length} = ${(total / values.length).toFixed(2)}.` : `Final total = ${total}.`, algorithm === 'average' ? [`total = ${total}`, `average = ${(total / values.length).toFixed(2)}`] : [`total = ${total}`], algorithm === 'average' ? [3] : [2]);
   } else if (algorithm === 'count') {
     let count = 0;
+    const matches: number[] = [];
     values.forEach((value, index) => {
       const qualifies = value >= target;
-      if (qualifies) count++;
-      visited.add(index);
-      add([index], [...visited].filter(position => values[position]! >= target), `${value} ${qualifies ? 'meets' : 'does not meet'} the condition (≥ ${target}).${qualifies ? ` Count is now ${count}.` : ''}`, [`count = ${count}`, `condition: value ≥ ${target}`], qualifies ? [2, 3] : [2]);
+      if (qualifies) { count++; matches.push(index); }
+      add([index], matches, `${value} ${qualifies ? 'meets' : 'does not meet'} the condition (≥ ${target}).${qualifies ? ` Count is now ${count}.` : ''}`, [`count = ${count}`, `condition: value ≥ ${target}`], qualifies ? [2, 3] : [2]);
     });
-    add([], [...visited].filter(index => values[index]! >= target), `${count} item${count === 1 ? '' : 's'} are at least ${target}.`, [`count = ${count}`], []);
+    add([], matches, `${count} item${count === 1 ? '' : 's'} are at least ${target}.`, [`count = ${count}`], []);
   } else {
     const findMax = algorithm === 'maximum';
     let best = values[0]!;
@@ -76,9 +83,9 @@ export function createAlgorithmFrames(input: readonly number[], algorithm: Algor
       const improves = findMax ? values[index]! > best : values[index]! < best;
       if (improves) { best = values[index]!; bestIndex = index; }
       visited.add(index);
-      add([index, bestIndex], [bestIndex], `${values[index]} ${improves ? `becomes the new ${findMax ? 'maximum' : 'minimum'}` : `does not replace ${best}`}.`, [`${findMax ? 'maximum' : 'minimum'} = ${best}`, `position = ${bestIndex + 1}`], improves ? [2, 3] : [2]);
+      add([...new Set([index, bestIndex])], [bestIndex], `${values[index]} ${improves ? `becomes the new ${findMax ? 'maximum' : 'minimum'}` : `does not replace ${best}`}.`, [`${findMax ? 'maximum' : 'minimum'} = ${best}`, `position = ${bestIndex + 1}`], improves ? [2, 3] : [2]);
     }
-    add([bestIndex], [bestIndex], `The ${findMax ? 'maximum' : 'minimum'} is ${best}, at position ${bestIndex + 1}.`, [`${findMax ? 'maximum' : 'minimum'} = ${best}`]);
+    add([], [bestIndex], `The ${findMax ? 'maximum' : 'minimum'} is ${best}, at position ${bestIndex + 1}.`, [`${findMax ? 'maximum' : 'minimum'} = ${best}`]);
   }
   return frames;
 }

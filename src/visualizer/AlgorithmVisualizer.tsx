@@ -5,7 +5,7 @@ import { loadSettings } from '../storage/settings';
 import { cssVariables, getTheme, contrastRatio } from '../app/themes';
 import { WorkspaceFluidBackground } from '../app/components/WorkspaceFluidBackground';
 import { highlightPseudocode } from '../app/components/HighlightedCode';
-import { ALGORITHM_INFO, createVisualizationFrames, createRandomValues, ARRAY_SIZES, playbackForSize, type AlgorithmId } from './sorting';
+import { ALGORITHM_INFO, createVisualizationFrames, createRandomValues, ARRAY_SIZES, SORTING_ALGORITHMS, OTHER_ALGORITHMS, playbackForSize, type AlgorithmId } from './sorting';
 import { AlgorithmBars } from './AlgorithmBars';
 import './algorithm-visualizer.css';
 
@@ -34,6 +34,7 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
   const [algorithm, setAlgorithm] = useState<AlgorithmId>('bubble');
   const [values, setValues] = useState(() => createRandomValues());
   const [target, setTarget] = useState(50);
+  const [targetDraft, setTargetDraft] = useState('50');
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [manual, setManual] = useState(false);
@@ -85,7 +86,6 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
       window.removeEventListener('storage', syncTheme);
     };
   }, []);
-  useEffect(() => { setStep(0); setPlaying(false); setManual(false); }, [algorithm, values, target]);
   useEffect(() => {
     const pauseWhenHidden = () => { if (document.hidden) setPlaying(false); };
     document.addEventListener('visibilitychange', pauseWhenHidden);
@@ -95,20 +95,18 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
     if (!playing) return;
     if (done) { setPlaying(false); return; }
     // Synchronize updates with painting and cap the React playback loop at 60 Hz.
-    // CSS transform transitions interpolate positions between these snapshots.
+    // The canvas interpolates positions between these snapshots.
     const displayInterval = 1000 / 60;
     const playbackInterval = Math.max(interval, displayInterval);
     let previousTime = performance.now();
-    let previousUpdate = previousTime;
     let budget = 0;
     let animation = 0;
     function tick(now: number) {
       animation = window.requestAnimationFrame(tick);
       budget = Math.min(playbackInterval * 2, budget + Math.max(0, now - previousTime));
       previousTime = now;
-      if (budget < playbackInterval - .5 || now - previousUpdate < displayInterval - .5) return;
-      budget = Math.max(0, budget - playbackInterval);
-      previousUpdate = now;
+      if (budget < playbackInterval - .5) return;
+      budget -= playbackInterval;
       setStep(current => Math.min(current + batch, frames.length - 1));
     }
     animation = window.requestAnimationFrame(tick);
@@ -117,6 +115,15 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
 
   function reset(nextValues = values) { setManual(false); setPlaying(false); setValues(nextValues); setStep(0); }
   function changeSize(size: number) { reset(createRandomValues(size)); }
+  function changeAlgorithm(next: AlgorithmId) { reset(); setAlgorithm(next); }
+  function changeTarget(raw: string) {
+    setTargetDraft(raw);
+    const number = Number(raw);
+    if (raw.trim() && Number.isInteger(number) && number >= 10 && number <= 99 && number !== target) {
+      reset();
+      setTarget(number);
+    }
+  }
   function togglePlayback() { setManual(false); if (!playing) enableAudio(); if (done) { setStep(0); setPlaying(true); } else setPlaying(value => !value); }
   function advance(amount: number) { enableAudio(); setManual(true); setPlaying(false); setStep(current => Math.max(0, Math.min(current + amount, frames.length - 1))); }
 
@@ -133,16 +140,16 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
       <div className="algorithm-content">
         <div className="algorithm-toolbar" role="toolbar" aria-label="Algorithm controls">
           <div className="algorithm-toolbar-main">
-            <select aria-label="Algorithm" value={algorithm} onChange={event => setAlgorithm(event.target.value as AlgorithmId)}>
-              <optgroup label="IGCSE algorithms">
-                {(['linear-search', 'bubble', 'total', 'count', 'maximum', 'minimum', 'average'] as AlgorithmId[]).map(id => <option key={id} value={id}>{ALGORITHM_INFO[id].name}</option>)}
+            <select aria-label="Algorithm" value={algorithm} onChange={event => changeAlgorithm(event.target.value as AlgorithmId)}>
+              <optgroup label="Sorting">
+                {SORTING_ALGORITHMS.map(id => <option key={id} value={id}>{ALGORITHM_INFO[id].name}</option>)}
               </optgroup>
-              <optgroup label="Other sorting algorithms">
-                {(['selection', 'insertion'] as AlgorithmId[]).map(id => <option key={id} value={id}>{ALGORITHM_INFO[id].name}</option>)}
+              <optgroup label="Other algorithms">
+                {OTHER_ALGORITHMS.map(id => <option key={id} value={id}>{ALGORITHM_INFO[id].name}</option>)}
               </optgroup>
             </select>
             <select aria-label="Array size" value={values.length} onChange={event => changeSize(Number(event.target.value))}>{ARRAY_SIZES.map(size => <option key={size} value={size}>{size} bars</option>)}</select>
-            {(algorithm === 'linear-search' || algorithm === 'count') && <label className="algorithm-target-label">{algorithm === 'linear-search' ? 'Search for' : 'Count ≥'}<input aria-label={algorithm === 'linear-search' ? 'Search target' : 'Count threshold'} type="number" min="10" max="99" value={target} onChange={event => setTarget(Math.max(10, Math.min(99, Number(event.target.value) || 10)))}/></label>}
+            {(algorithm === 'linear-search' || algorithm === 'count') && <label className="algorithm-target-label">{algorithm === 'linear-search' ? 'Search for' : 'Count ≥'}<input aria-label={algorithm === 'linear-search' ? 'Search target' : 'Count threshold'} type="number" min="10" max="99" value={targetDraft} onChange={event => changeTarget(event.target.value)} onBlur={() => setTargetDraft(String(target))}/></label>}
           </div>
           <div className="algorithm-toolbar-actions">
             <button type="button" className="algorithm-play" onClick={togglePlayback}>{playing ? <Pause size={16} fill="currentColor"/> : <Play size={16} fill="currentColor"/>}{playing ? 'Pause' : done ? 'Run again' : step ? 'Resume' : 'Run'}</button>

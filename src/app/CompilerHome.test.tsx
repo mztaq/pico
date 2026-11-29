@@ -311,6 +311,9 @@ it('opens the Algorithm Visualizer without redundant header labels',async()=>{
  expect(window.location.pathname).toBe('/app/algorithm');
  expect(document.title).toBe('Pico | Algorithm Visualizer');
  expect(container.querySelector('.algorithm-heading')).toBeNull();
+ const algorithmGroups = [...container.querySelectorAll<HTMLOptGroupElement>('[aria-label="Algorithm"] optgroup')];
+ expect(algorithmGroups.map(group => group.label)).toEqual(['Sorting', 'Other algorithms']);
+ expect([...algorithmGroups[0]!.querySelectorAll('option')].map(option => option.value)).toEqual(['bubble', 'selection', 'insertion']);
  expect(container.querySelector('.algorithm-status')).toBeNull();
  expect(container.querySelector('.algorithm-progress')).toBeNull();
  expect(container.querySelector('.algorithm-step-count')).toBeNull();

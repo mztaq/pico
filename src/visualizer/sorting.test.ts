@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALGORITHM_INFO, createAlgorithmFrames, createSortFrames, createVisualizationFrames, ARRAY_SIZES, playbackForSize, type SortAlgorithm } from './sorting';
+import { ALGORITHM_INFO, createAlgorithmFrames, createSortFrames, createVisualizationFrames, ARRAY_SIZES, SORTING_ALGORITHMS, OTHER_ALGORITHMS, playbackForSize, type SortAlgorithm } from './sorting';
 
 describe('animated sorting identities', () => {
   const input = [73, 12, 44, 12, 99, 22];
@@ -93,5 +93,36 @@ describe('Python execution highlighting', () => {
     expect(frames[1]?.codeLines).toEqual([3]);
     expect(frames[2]?.codeLines).toEqual([4, 5, 6, 7]);
     expect(frames.at(-1)?.codeLines).toEqual([]);
+  });
+});
+
+describe('algorithm grouping and final results', () => {
+  it('groups all nine algorithms exactly once', () => {
+    expect(SORTING_ALGORITHMS).toEqual(['bubble', 'selection', 'insertion']);
+    expect([...SORTING_ALGORITHMS, ...OTHER_ALGORITHMS].sort()).toEqual(Object.keys(ALGORITHM_INFO).sort());
+  });
+  it('marks only the first matching search result, and no match on failure', () => {
+    const found = createAlgorithmFrames([20, 50, 50, 70], 'linear-search', 50).at(-1)!;
+    expect(found.sorted).toEqual([1]);
+    expect(found.active).toEqual([]);
+    expect(found.variables).toContain('result = 1');
+    const missing = createAlgorithmFrames([20, 30], 'linear-search', 50).at(-1)!;
+    expect(missing.sorted).toEqual([]);
+    expect(missing.active).toEqual([]);
+  });
+  it('keeps the final maximum and minimum marked rather than active', () => {
+    expect(createAlgorithmFrames([20, 80, 10], 'maximum').at(-1)).toMatchObject({ sorted: [1], active: [] });
+    expect(createAlgorithmFrames([20, 80, 10], 'minimum').at(-1)).toMatchObject({ sorted: [2], active: [] });
+  });
+  it('handles empty input without invalid bar indexes or division by zero', () => {
+    for (const algorithm of ['average', 'maximum', 'minimum'] as const) {
+      expect(createAlgorithmFrames([], algorithm).at(-1)).toMatchObject({ active: [], sorted: [], label: 'No values to process.' });
+    }
+  });
+  it('keeps previous count snapshots unchanged', () => {
+    const frames = createAlgorithmFrames([60, 20, 70], 'count', 50);
+    expect(frames[1]?.sorted).toEqual([0]);
+    expect(frames[2]?.sorted).toEqual([0]);
+    expect(frames[3]?.sorted).toEqual([0, 2]);
   });
 });

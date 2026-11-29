@@ -31,6 +31,7 @@ function makeRenderer(canvas: HTMLCanvasElement, context: CanvasRenderingContext
   let state = barState(initial.frame);
   let from = state.positions.slice();
   let trace = initial.trace;
+  let lastFrame = initial.frame;
   let width = 0, height = 0, dpr = 1;
   let start = performance.now();
   let duration = 0;
@@ -115,15 +116,17 @@ function makeRenderer(canvas: HTMLCanvasElement, context: CanvasRenderingContext
     update(next) {
       const now = performance.now();
       const changedTrace = trace !== next.trace;
-      const nextState = barState(next.frame);
-      // Retarget from the currently displayed position, not the last snapshot.
-      // This avoids jumps and restarts when fast playback sends overlapping swaps.
+      const nextState = next.frame === lastFrame ? state : barState(next.frame);
+      // Color-only comparisons must not restart an in-progress swap animation.
+      const positionsChanged = state.positions.length !== nextState.positions.length || state.positions.some((position, id) => position !== nextState.positions[id]);
       if (changedTrace || state.positions.length !== nextState.positions.length || reduced()) {
         from = nextState.positions.slice();
         duration = 0;
-      } else {
+        start = now;
+      } else if (positionsChanged) {
         for (let id = 0; id < from.length; id++) from[id] = positionAt(id, now);
         duration = next.duration;
+        start = now;
         if (from.every((value, id) => Math.abs(value - nextState.positions[id]!) < .0001)) duration = 0;
       }
       if (next.theme !== theme) { theme = next.theme; paint = palette(); }
@@ -132,7 +135,7 @@ function makeRenderer(canvas: HTMLCanvasElement, context: CanvasRenderingContext
       complete = next.complete;
       trace = next.trace;
       state = nextState;
-      start = now;
+      lastFrame = next.frame;
       schedule();
     },
     dispose() {
