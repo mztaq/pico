@@ -148,7 +148,7 @@ body:has(.pico-cookie-banner) .pico-home {
 .pico-home .home-hero .home-learning-link { margin-top: 0; min-height: 36px; }
 .pico-home .home-hero .home-brand { font-size: 44px; }
 .pico-home .home-hero .home-brand img { width: 44px; height: 44px; }
-.pico-home .home-inner > .home-tech-cycle { margin: 24px auto 0; }
+
 .home-binary-preview { display: grid; gap: 9px; justify-items: center; }
 .home-binary-byte { width: 100%; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
 .home-binary-byte span { display: grid; place-items: center; min-width: 0; height: 35px; border: 1px solid var(--ds-line-strong); border-radius: 5px; background: var(--ds-panel); color: var(--ds-muted); font: 700 19px var(--ds-font-code); }
@@ -443,6 +443,35 @@ body:has(.pico-cookie-banner) .pico-home .home-footer-links .site-info-links,
   .pico-home-glass .home-tech-item { width: auto; font-size: 13px; }
 }
 
+
+/* Keep the original workspace width when possible and use the side space for technology logos. */
+.pico-home .home-workspace-layout { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.pico-home-glass .home-tech-cycle:is(.home-tech-cycle--left, .home-tech-cycle--right) { display: none; }
+@media (min-width: 1240px) {
+  .pico-home .home-inner { width: min(1480px, 100%); }
+  .pico-home .home-workspace-layout { grid-template-columns: 152px minmax(0, 1fr) 152px; gap: 16px; align-items: stretch; }
+  .pico-home .home-hero, .pico-home .home-footer-links { width: min(1080px, 100%); margin-inline: auto; }
+  .pico-home-glass .home-tech-cycle--horizontal { display: none; }
+  .pico-home-glass .home-tech-cycle:is(.home-tech-cycle--left, .home-tech-cycle--right) { display: block; position: relative; width: 100%; min-height: 0; }
+  .pico-home-glass .home-workspace-layout .home-tech-window { position: absolute; inset: 0; overflow: hidden; padding: 0; mask-image: linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent); }
+  .pico-home-glass .home-workspace-layout .home-tech-track { flex-direction: column; width: 100%; animation: pico-home-tech-scroll-vertical 44s linear infinite; }
+  .pico-home-glass .home-tech-cycle--right .home-tech-track { animation-duration: 38s; animation-direction: reverse; }
+  .pico-home-glass .home-workspace-layout .home-tech-strip { flex-direction: column; width: 100%; }
+  .pico-home-glass .home-workspace-layout .home-tech-item { width: 100%; height: 96px; font-size: 13px; gap: 7px; }
+  .pico-home-glass .home-workspace-layout .home-tech-window:focus-within .home-tech-track,
+  .pico-home-glass .home-workspace-layout .home-tech-window:hover .home-tech-track { animation-play-state: paused; }
+}
+@keyframes pico-home-tech-scroll-vertical {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+@media (min-width: 1240px) and (prefers-reduced-motion: reduce) {
+  .pico-home-glass .home-workspace-layout .home-tech-window { mask-image: none; overflow: auto; }
+  .pico-home-glass .home-workspace-layout .home-tech-track { animation: none; height: 100%; justify-content: center; }
+  .pico-home-glass .home-workspace-layout .home-tech-strip { flex: 0 0 auto; flex-wrap: nowrap; gap: 0; }
+  .pico-home-glass .home-workspace-layout .home-tech-item { height: 72px; }
+  .pico-home-glass .home-workspace-layout .home-tech-item[data-repeat='true'] { display: none; }
+}
 
 /* Lightweight state-driven previews. Text and actual outputs remain legible. */
 .pico-home-glass .compiler-choice-stage pre.home-code-live { padding: 6px 12px; font-size: 11px; line-height: 1.4; }

@@ -49,12 +49,15 @@ const technologies = [
   }
 ] as const;
 
-export function HomeTechnologyCycle() {
-  return <div className="home-tech-cycle">
-    <div className="home-tech-window" role="group" tabIndex={0} aria-label={technologies.map(technology => technology.name).join(', ') + '. Focus to pause the carousel.'}>
+export function HomeTechnologyCycle({ side }: { side?: 'left' | 'right' } = {}) {
+  const items = side === 'left' ? technologies.slice(0, 6) : side === 'right' ? technologies.slice(6) : technologies;
+  // Each vertical loop is long enough to fill the height of the workspace grid.
+  const strip = side ? [...items, ...items] : items;
+  return <div className={`home-tech-cycle home-tech-cycle--${side ?? 'horizontal'}`}>
+    <div className="home-tech-window" role="group" tabIndex={0} aria-label={items.map(technology => technology.name).join(', ') + '. Focus to pause the carousel.'}>
       <div className="home-tech-track" aria-hidden="true">
         {[0, 1].map(copy => <div className="home-tech-strip" key={copy} data-copy={copy}>
-          {technologies.map(technology => <span className="home-tech-item" key={technology.name}>
+          {strip.map((technology, index) => <span className="home-tech-item" key={`${technology.name}-${index}`} data-repeat={index >= items.length ? 'true' : undefined}>
             <svg viewBox="0 0 24 24" fill="currentColor" width="21" height="21" focusable="false">
               {technology.name === 'UptimeRobot' ? <><circle cx="12" cy="12" r="12" opacity=".3"/><circle cx="12" cy="12" r="8"/></> : <path d={technology.path}/>}
             </svg>

@@ -129,7 +129,10 @@ export function HomeScreen({ onChoose }: { onChoose: (language: PicoWorkspace) =
           if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault(); onChoose('learn');
         }}><BookOpen size={17} aria-hidden="true" /> New to a topic? Learn and practise first <span aria-hidden="true">→</span></a>
+        <HomeTechnologyCycle />
       </div>
+      <div className="home-workspace-layout">
+      <HomeTechnologyCycle side="left" />
       <div className="compiler-choices">
         <HomeGroup label="Code" detail="Write, run and debug programs">
           <WorkspaceChoice icon={<Terminal size={18} />} previewInterval={350} title="Pseudocode Compiler" description="Run and debug Cambridge-style pseudocode." onClick={() => onChoose('pseudocode')}>
@@ -216,7 +219,8 @@ export function HomeScreen({ onChoose }: { onChoose: (language: PicoWorkspace) =
           </WorkspaceChoice>
         </HomeGroup>
       </div>
-      <HomeTechnologyCycle />
+      <HomeTechnologyCycle side="right" />
+      </div>
       <div className="home-footer-links">
         <SiteInfoLinks />
         <button type="button" className="bug-report-trigger" onClick={() => { void openReport(); }}>

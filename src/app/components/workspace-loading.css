@@ -168,7 +168,17 @@
 .pico-load-home-section--visual .pico-load-home-card-title{height:14px}
 .pico-load-home-section--visual .pico-load-home-card-description{height:11px}
 .pico-load-home-learning{width:min(290px,85%);height:36px}
-.pico-load-home-tech{width:min(900px,100%);height:30px;margin:24px auto 0}
+.pico-load-home-tech{width:min(900px,100%);height:30px}
+.pico-load-home-workspaces{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
+.pico-load-home-tech-rail{display:none}
+.pico-load-home-tech-logo{width:76%;height:24px;flex:0 0 24px}
+@media(min-width:1240px){
+ .pico-load-home-inner{width:min(1480px,100%)}
+ .pico-load-home-tech{display:none}
+ .pico-load-home-workspaces{grid-template-columns:152px minmax(0,1fr) 152px;gap:16px}
+ .pico-load-home-tech-rail{display:flex;align-items:center;justify-content:space-evenly;flex-direction:column;min-height:0}
+ .pico-load-home-footer{width:min(1080px,100%);margin-inline:auto}
+}
 .pico-load-home-card{min-width:0;overflow:hidden;border:1px solid var(--pico-load-border);border-radius:12px;background:var(--pico-load-surface)}
 .pico-load-home-card-stage{height:132px;padding:18px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-bottom:1px solid var(--pico-load-border);background:var(--bg,#1e1e2e)}
 .pico-load-home-stage-detail{width:min(100%,290px);height:17px}

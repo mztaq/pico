@@ -231,7 +231,16 @@
       .pico-initial-home-visual .pico-initial-home-card-copy .pico-skeleton{height:11px}
       .pico-initial-home-visual .pico-initial-home-card-copy .pico-skeleton:first-child{height:26px}
       .pico-initial-home-learning{width:min(290px,85%);height:36px}
-      .pico-initial-home-tech{width:min(900px,100%);height:30px;margin:24px auto 0}
+      .pico-initial-home-tech{width:min(900px,100%);height:30px}
+      .pico-initial-home-workspaces{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
+      .pico-initial-home-tech-rail{display:none}
+      .pico-initial-home-tech-logo{width:76%;height:24px;flex:0 0 24px}
+      @media(min-width:1240px){
+        .pico-initial-home-inner{width:min(1480px,100%)}
+        .pico-initial-home-tech{display:none}
+        .pico-initial-home-workspaces{grid-template-columns:152px minmax(0,1fr) 152px;gap:16px}
+        .pico-initial-home-tech-rail{display:flex;align-items:center;justify-content:space-evenly;flex-direction:column;min-height:0}
+      }
       .pico-initial-home-card{min-width:0;background:#181825;border:1px solid #39354a;border-radius:12px;overflow:hidden}
       .pico-initial-home-card-art{height:132px;border-bottom:1px solid #39354a;display:grid;place-items:center;padding:18px}
       .pico-initial-home-card-art .pico-skeleton{width:78%;height:17px}
@@ -260,7 +269,9 @@
     <div class="pico-initial-home-loading" role="status" aria-label="Opening Pico home">
       <div class="pico-initial-home-nav" aria-hidden="true"><div class="pico-skeleton" style="width:76px;height:32px"></div><div class="pico-initial-home-nav-actions"><div class="pico-skeleton"></div><div class="pico-skeleton"></div><div class="pico-skeleton"></div></div></div>
       <div class="pico-initial-home-inner" aria-hidden="true">
-        <div class="pico-initial-home-hero"><div class="pico-initial-home-brand"><div class="pico-skeleton"></div><div class="pico-skeleton"></div></div><div class="pico-skeleton pico-initial-home-heading"></div><div class="pico-skeleton pico-initial-home-learning"></div></div>
+        <div class="pico-initial-home-hero"><div class="pico-initial-home-brand"><div class="pico-skeleton"></div><div class="pico-skeleton"></div></div><div class="pico-skeleton pico-initial-home-heading"></div><div class="pico-skeleton pico-initial-home-learning"></div><div class="pico-skeleton pico-initial-home-tech"></div></div>
+        <div class="pico-initial-home-workspaces">
+        <div class="pico-initial-home-tech-rail pico-initial-home-tech-rail--left"><div class="pico-skeleton pico-initial-home-tech-logo"></div><div class="pico-skeleton pico-initial-home-tech-logo"></div><div class="pico-skeleton pico-initial-home-tech-logo"></div><div class="pico-skeleton pico-initial-home-tech-logo"></div><div class="pico-skeleton pico-initial-home-tech-logo"></div><div class="pico-skeleton pico-initial-home-tech-logo"></div></div>
         <div class="pico-initial-home-groups">
           <div class="pico-initial-home-group pico-initial-home-code"><div class="pico-initial-home-group-head"><div class="pico-skeleton"></div><div class="pico-skeleton"></div></div><div class="pico-initial-home-cards">
             <div class="pico-initial-home-card"><div class="pico-initial-home-card-art"><div class="pico-skeleton"></div></div><div class="pico-initial-home-card-copy"><div class="pico-skeleton"></div><div class="pico-skeleton"></div><div class="pico-skeleton"></div></div></div>
@@ -275,7 +286,8 @@
           </div></div>
           <div class="pico-initial-home-group pico-initial-home-data"><div class="pico-initial-home-group-head"><div class="pico-skeleton"></div><div class="pico-skeleton"></div></div><div class="pico-initial-home-cards"><div class="pico-initial-home-card"><div class="pico-initial-home-card-art"><div class="pico-skeleton"></div></div><div class="pico-initial-home-card-copy"><div class="pico-skeleton"></div><div class="pico-skeleton"></div><div class="pico-skeleton"></div></div></div><div class="pico-initial-home-card"><div class="pico-initial-home-card-art"><div class="pico-skeleton"></div></div><div class="pico-initial-home-card-copy"><div class="pico-skeleton"></div><div class="pico-skeleton"></div><div class="pico-skeleton"></div></div></div></div></div>
         </div>
-        <div class="pico-skeleton pico-initial-home-tech"></div>
+        <div class="pico-initial-home-tech-rail pico-initial-home-tech-rail--right"><div class="pico-skeleton pico-initial-home-tech-logo"></div><div class="pico-skeleton pico-initial-home-tech-logo"></div><div class="pico-skeleton pico-initial-home-tech-logo"></div><div class="pico-skeleton pico-initial-home-tech-logo"></div><div class="pico-skeleton pico-initial-home-tech-logo"></div></div>
+        </div>
       </div>
     </div>
     <div class="pico-initial-algorithm-loading" role="status" aria-label="Opening Algorithm Visualizer">

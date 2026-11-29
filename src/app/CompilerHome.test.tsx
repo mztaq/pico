@@ -85,16 +85,24 @@ it('keeps the original Pico logo and all nine initial workspace previews without
   expect([...container.querySelectorAll('.home-preview-output')].map(node=>node.textContent)).toEqual(['> 42', '> 42', '2 rows returned']);
   expect(container.querySelector('.home-binary-equation')?.textContent).toBe('0010 1010=42=0x2A');
 });
-it('shows only the eleven technology logos in a seamless carousel without playback buttons',()=>{
-  const cycle = container.querySelector('.home-tech-cycle');
-  expect(cycle).not.toBeNull();
+it('shows eleven technology logos in vertical side carousels with a horizontal fallback',()=>{
   const expected = ["Cloudflare","GitHub","Resend","UptimeRobot","WebAssembly","WebGL","Three.js","Electron","CodeMirror","SQLite","MCP"];
-  const strips = [...cycle!.querySelectorAll('.home-tech-strip')];
-  expect(strips).toHaveLength(2);
-  for(const strip of strips) expect([...strip.querySelectorAll('.home-tech-item')].map(node=>node.textContent)).toEqual(expected);
-  expect(cycle!.querySelector('button')).toBeNull();
-  expect(cycle!.textContent).not.toContain('Built with');
-  expect(cycle!.querySelector('.home-tech-window')?.getAttribute('tabindex')).toBe('0');
+  const layout = container.querySelector('.home-workspace-layout')!;
+  expect([...layout.children].map(node=>node.classList.contains('compiler-choices') ? 'workspaces' : node.classList.contains('home-tech-cycle--left') ? 'left' : 'right')).toEqual(['left','workspaces','right']);
+  for (const [selector, names, vertical] of [
+    ['.home-tech-cycle--left',expected.slice(0,6),true],
+    ['.home-tech-cycle--right',expected.slice(6),true],
+    ['.home-hero .home-tech-cycle--horizontal',expected,false],
+  ] as const) {
+    const cycle = container.querySelector(selector)!;
+    expect(cycle).not.toBeNull();
+    const strips = [...cycle.querySelectorAll('.home-tech-strip')];
+    expect(strips).toHaveLength(2);
+    for(const strip of strips) expect([...strip.querySelectorAll('.home-tech-item')].map(node=>node.textContent)).toEqual(vertical ? [...names,...names] : names);
+    expect(cycle.querySelector('button')).toBeNull();
+    expect(cycle.textContent).not.toContain('Built with');
+    expect(cycle.querySelector('.home-tech-window')?.getAttribute('tabindex')).toBe('0');
+  }
 });
 it('resets test navigation after visiting Games', async()=>{
   const gamesLink=container.querySelector<HTMLAnchorElement>('a.home-games-link[href="/app/games"]')!;
