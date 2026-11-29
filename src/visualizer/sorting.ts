@@ -32,15 +32,15 @@ export interface AlgorithmInfo {
 }
 
 export const ALGORITHM_INFO: Record<AlgorithmId, AlgorithmInfo> = {
-  'linear-search': { name: 'Linear search', description: 'Check each item in order until the target is found or the list ends.', complexity: 'O(n) time · O(1) space', python: 'result = -1\nfor index in range(len(data)):\n    if data[index] == target:\n        result = index\n        break' },
+  'linear-search': { name: 'Linear search', description: 'Check each item in order until the target is found or the list ends.', complexity: 'O(n) time · O(1) space', python: 'result = -1\nfor i in range(len(array)):\n    if array[i] == target:\n        result = i\n        break' },
   bubble: { name: 'Bubble sort', description: 'Compare neighboring values and move the larger one toward the end.', complexity: 'O(n²) time · O(1) space', python: 'for i in range(len(array) - 1):\n    swapped = False\n    for j in range(len(array) - 1 - i):\n        if array[j] > array[j + 1]:\n            temp = array[j]\n            array[j] = array[j + 1]\n            array[j + 1] = temp\n            swapped = True\n    if not swapped:\n        break' },
-  total: { name: 'Totalling', description: 'Add each item to a running total, starting from zero.', complexity: 'O(n) time · O(1) space', python: 'total = 0\nfor value in data:\n    total = total + value' },
-  count: { name: 'Counting', description: 'Visit every item and increase a counter when it meets a condition.', complexity: 'O(n) time · O(1) space', python: 'count = 0\nfor value in data:\n    if value >= threshold:\n        count = count + 1' },
-  maximum: { name: 'Finding maximum', description: 'Keep the largest value seen so far while scanning the list.', complexity: 'O(n) time · O(1) space', python: 'largest = data[0]\nfor index in range(1, len(data)):\n    if data[index] > largest:\n        largest = data[index]' },
-  minimum: { name: 'Finding minimum', description: 'Keep the smallest value seen so far while scanning the list.', complexity: 'O(n) time · O(1) space', python: 'smallest = data[0]\nfor index in range(1, len(data)):\n    if data[index] < smallest:\n        smallest = data[index]' },
-  average: { name: 'Finding average', description: 'Add all values, then divide the total by the number of items.', complexity: 'O(n) time · O(1) space', python: 'total = 0\nfor value in data:\n    total = total + value\naverage = total / len(data)' },
-  selection: { name: 'Selection sort', description: 'Find the smallest remaining value and place it in the next open position.', complexity: 'O(n²) time · O(1) space', python: 'for start in range(len(data)):\n    smallest = start\n    for index in range(start + 1, len(data)):\n        if data[index] < data[smallest]:\n            smallest = index\n    if smallest != start:\n        temp = data[start]\n        data[start] = data[smallest]\n        data[smallest] = temp' },
-  insertion: { name: 'Insertion sort', description: 'Take each value and slide it left into its correct place in the sorted section.', complexity: 'O(n²) time · O(1) space', python: 'for index in range(1, len(data)):\n    position = index\n    while position > 0:\n        left = position - 1\n        if data[left] <= data[position]:\n            break\n        temp = data[left]\n        data[left] = data[position]\n        data[position] = temp\n        position = left' },
+  total: { name: 'Totalling', description: 'Add each item to a running total, starting from zero.', complexity: 'O(n) time · O(1) space', python: 'total = 0\nfor i in range(len(array)):\n    total = total + array[i]' },
+  count: { name: 'Counting', description: 'Visit every item and increase a counter when it meets a condition.', complexity: 'O(n) time · O(1) space', python: 'count = 0\nfor i in range(len(array)):\n    if array[i] >= threshold:\n        count = count + 1' },
+  maximum: { name: 'Finding maximum', description: 'Keep the largest value seen so far while scanning the list.', complexity: 'O(n) time · O(1) space', python: 'maximum = array[0]\nfor i in range(1, len(array)):\n    if array[i] > maximum:\n        maximum = array[i]' },
+  minimum: { name: 'Finding minimum', description: 'Keep the smallest value seen so far while scanning the list.', complexity: 'O(n) time · O(1) space', python: 'minimum = array[0]\nfor i in range(1, len(array)):\n    if array[i] < minimum:\n        minimum = array[i]' },
+  average: { name: 'Finding average', description: 'Add all values, then divide the total by the number of items.', complexity: 'O(n) time · O(1) space', python: 'total = 0\nfor i in range(len(array)):\n    total = total + array[i]\naverage = total / len(array)' },
+  selection: { name: 'Selection sort', description: 'Find the smallest remaining value and place it in the next open position.', complexity: 'O(n²) time · O(1) space', python: 'for i in range(len(array) - 1):\n    min_index = i\n    for j in range(i + 1, len(array)):\n        if array[j] < array[min_index]:\n            min_index = j\n    if min_index != i:\n        temp = array[i]\n        array[i] = array[min_index]\n        array[min_index] = temp' },
+  insertion: { name: 'Insertion sort', description: 'Take each value and slide it left into its correct place in the sorted section.', complexity: 'O(n²) time · O(1) space', python: 'for i in range(1, len(array)):\n    j = i\n    while j > 0:\n        if array[j - 1] <= array[j]:\n            break\n        temp = array[j - 1]\n        array[j - 1] = array[j]\n        array[j] = temp\n        j = j - 1' },
 };
 
 export function createAlgorithmFrames(input: readonly number[], algorithm: AlgorithmId, target = 50): AlgorithmFrame[] {
@@ -67,7 +67,7 @@ export function createAlgorithmFrames(input: readonly number[], algorithm: Algor
     let found = -1;
     for (let index = 0; index < values.length; index++) {
       visited.add(index);
-      add([index], [...visited], `Check item ${index + 1}: ${values[index]} ${values[index] === target ? 'matches' : 'does not match'} ${target}.`, [`index = ${index}`, `target = ${target}`], values[index] === target ? [2, 3, 4] : [2], { label: 'Result', value: values[index] === target ? 'Found' : null, current: values[index]!, details: [{ label: 'Checks', value: visited.size }] });
+      add([index], [...visited], `Check item ${index + 1}: ${values[index]} ${values[index] === target ? 'matches' : 'does not match'} ${target}.`, [`i = ${index}`, `target = ${target}`], values[index] === target ? [2, 3, 4] : [2], { label: 'Result', value: values[index] === target ? 'Found' : null, current: values[index]!, details: [{ label: 'Checks', value: visited.size }] });
       if (values[index] === target) { found = index; break; }
     }
     add([], found < 0 ? [] : [found], found < 0 ? `${target} was not found in the list.` : `Found ${target} at position ${found + 1}.`, [`result = ${found < 0 ? 'not found' : found}`, `checks = ${visited.size}`], found < 0 ? [] : [3, 4], { label: 'Result', value: found < 0 ? 'Not found' : 'Found', details: found < 0 ? [{ label: 'Checks', value: visited.size }] : [{ label: 'Index', value: found }, { label: 'Checks', value: visited.size }] });
@@ -141,7 +141,7 @@ export function createSortFrames(input: readonly number[], algorithm: SortAlgori
       if (!swapped) break;
     }
   } else if (algorithm === 'selection') {
-    for (let start = 0; start < values.length; start++) {
+    for (let start = 0; start < values.length - 1; start++) {
       let min = start;
       for (let index = start + 1; index < values.length; index++) {
         add([min, index], [...sorted], `Compare ${values[min]} with ${values[index]}; keep the smaller value.`, 'compare', values[index]! < values[min]! ? [3, 4] : [3]);
@@ -158,12 +158,12 @@ export function createSortFrames(input: readonly number[], algorithm: SortAlgori
     for (let index = 1; index < values.length; index++) {
       let cursor = index;
       while (cursor > 0) {
-        add([cursor - 1, cursor], [...sorted], `Compare ${values[cursor - 1]} and ${values[cursor]}.`, 'compare', values[cursor - 1]! <= values[cursor]! ? [4, 5] : [4]);
+        add([cursor - 1, cursor], [...sorted], `Compare ${values[cursor - 1]} and ${values[cursor]}.`, 'compare', values[cursor - 1]! <= values[cursor]! ? [3, 4] : [3]);
         if (values[cursor - 1]! <= values[cursor]!) break;
         const value = values[cursor]!;
         swap(cursor - 1, cursor);
         cursor--;
-        add([cursor, cursor + 1], [...sorted], `Move ${value} one place to the left.`, 'move', [6, 7, 8, 9]);
+        add([cursor, cursor + 1], [...sorted], `Move ${value} one place to the left.`, 'move', [5, 6, 7, 8]);
       }
       sorted.add(index);
       add([cursor], [...sorted], `Insert ${values[cursor]} into the sorted section.`);

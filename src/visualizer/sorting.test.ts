@@ -166,3 +166,85 @@ describe('beginner-friendly bubble sort example', () => {
     expect(frames.at(-1)?.values).toEqual([10, 20, 30, 40]);
   });
 });
+
+describe('consistent beginner Python examples', () => {
+  it('uses array and i consistently across all eight remaining examples', () => {
+    const expected = {
+  "linear-search": [
+    "result = -1",
+    "for i in range(len(array)):",
+    "    if array[i] == target:",
+    "        result = i",
+    "        break"
+  ],
+  "total": [
+    "total = 0",
+    "for i in range(len(array)):",
+    "    total = total + array[i]"
+  ],
+  "count": [
+    "count = 0",
+    "for i in range(len(array)):",
+    "    if array[i] >= threshold:",
+    "        count = count + 1"
+  ],
+  "maximum": [
+    "maximum = array[0]",
+    "for i in range(1, len(array)):",
+    "    if array[i] > maximum:",
+    "        maximum = array[i]"
+  ],
+  "minimum": [
+    "minimum = array[0]",
+    "for i in range(1, len(array)):",
+    "    if array[i] < minimum:",
+    "        minimum = array[i]"
+  ],
+  "average": [
+    "total = 0",
+    "for i in range(len(array)):",
+    "    total = total + array[i]",
+    "average = total / len(array)"
+  ],
+  "selection": [
+    "for i in range(len(array) - 1):",
+    "    min_index = i",
+    "    for j in range(i + 1, len(array)):",
+    "        if array[j] < array[min_index]:",
+    "            min_index = j",
+    "    if min_index != i:",
+    "        temp = array[i]",
+    "        array[i] = array[min_index]",
+    "        array[min_index] = temp"
+  ],
+  "insertion": [
+    "for i in range(1, len(array)):",
+    "    j = i",
+    "    while j > 0:",
+    "        if array[j - 1] <= array[j]:",
+    "            break",
+    "        temp = array[j - 1]",
+    "        array[j - 1] = array[j]",
+    "        array[j] = temp",
+    "        j = j - 1"
+  ]
+};
+    for (const algorithm of Object.keys(expected) as (keyof typeof expected)[]) {
+      expect(ALGORITHM_INFO[algorithm].python.split('\n')).toEqual(expected[algorithm]);
+    }
+  });
+  it('highlights the correct insertion sort comparison and swap lines', () => {
+    const frames = createAlgorithmFrames([80, 20, 50], 'insertion');
+    const code = ALGORITHM_INFO.insertion.python.split('\n');
+    expect(frames[1]?.codeLines?.map(index => code[index]?.trim())).toEqual(['if array[j - 1] <= array[j]:']);
+    expect(frames[2]?.codeLines?.map(index => code[index]?.trim())).toEqual(['temp = array[j - 1]', 'array[j - 1] = array[j]', 'array[j] = temp', 'j = j - 1']);
+    expect(frames.at(-1)?.values).toEqual([20, 50, 80]);
+  });
+  it('highlights the correct selection sort comparisons and swaps', () => {
+    const frames = createAlgorithmFrames([80, 20, 50], 'selection');
+    const code = ALGORITHM_INFO.selection.python.split('\n');
+    expect(frames[1]?.codeLines?.map(index => code[index]?.trim())).toEqual(['if array[j] < array[min_index]:', 'min_index = j']);
+    expect(frames.find(frame => frame.operation === 'move')?.codeLines?.map(index => code[index]?.trim())).toEqual(['if min_index != i:', 'temp = array[i]', 'array[i] = array[min_index]', 'array[min_index] = temp']);
+    expect(frames.at(-1)?.values).toEqual([20, 50, 80]);
+  });
+});
