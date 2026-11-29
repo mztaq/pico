@@ -81,11 +81,18 @@ export function createAlgorithmFrames(input: readonly number[], algorithm: Algor
   return frames;
 }
 
-export function createSortFrames(input: readonly number[], algorithm: SortAlgorithm): Omit<AlgorithmFrame, 'variables'>[] {
+type SortFrame = Omit<AlgorithmFrame, 'variables'>;
+
+export function createSortFrames(input: readonly number[], algorithm: SortAlgorithm, onFrame?: (frame: SortFrame) => void): SortFrame[] {
   const values = [...input];
   const ids = values.map((_, index) => index);
-  const frames: Omit<AlgorithmFrame, 'variables'>[] = [{ values: [...values], ids: [...ids], active: [], sorted: [], label: 'Ready to sort.' }];
-  const add = (active: number[], sorted: number[], label: string, operation?: AlgorithmFrame['operation']) => frames.push({ values: [...values], ids: [...ids], active, sorted: [...sorted], label, operation });
+  const frames: SortFrame[] = [];
+  const add = (active: number[], sorted: number[], label: string, operation?: AlgorithmFrame['operation']) => {
+    const frame: SortFrame = { values: [...values], ids: [...ids], active, sorted: [...sorted], label, operation };
+    if (onFrame) onFrame(frame);
+    else frames.push(frame);
+  };
+  add([], [], 'Ready to sort.');
   const swap = (left: number, right: number) => {
     [values[left], values[right]] = [values[right]!, values[left]!];
     [ids[left], ids[right]] = [ids[right]!, ids[left]!];
@@ -143,3 +150,32 @@ export function createSortFrames(input: readonly number[], algorithm: SortAlgori
 export function createRandomValues(size = 18): number[] {
   return Array.from({ length: size }, () => Math.floor(Math.random() * 90) + 10);
 }
+
+/** Compact immutable playback snapshots for large arrays. Each identity and value
+ * occupies two bytes instead of a boxed array slot; the public teaching trace stays unchanged. */
+export type VisualizationFrame = Omit<AlgorithmFrame, 'values' | 'ids' | 'active' | 'sorted'> & {
+  values: number[] | Uint16Array;
+  ids?: number[] | Uint16Array;
+  active: number[] | Uint16Array;
+  sorted: number[] | Uint16Array;
+};
+
+export function createVisualizationFrames(input: readonly number[], algorithm: AlgorithmId, target = 50): VisualizationFrame[] {
+  if (algorithm !== 'bubble' && algorithm !== 'selection' && algorithm !== 'insertion') return createAlgorithmFrames(input, algorithm, target);
+  // The visualizer accepts integer values 10–99 and at most 256 identities.
+  // Fall back to the unrestricted public trace for other callers.
+  if (input.length > 65536 || input.some(value => !Number.isInteger(value) || value < 0 || value > 65535)) return createAlgorithmFrames(input, algorithm, target);
+  const frames: VisualizationFrame[] = [];
+  createSortFrames(input, algorithm, frame => {
+    frames.push({ ...frame, values: Uint16Array.from(frame.values), ids: Uint16Array.from(frame.ids ?? []), active: Uint16Array.from(frame.active), sorted: Uint16Array.from(frame.sorted), variables: [] });
+  });
+  return frames;
+}
+
+export const PLAYBACK_SPEEDS = [
+  { interval: 800, batch: 1, motion: 260 },
+  { interval: 400, batch: 1, motion: 240 },
+  { interval: 180, batch: 1, motion: 150 },
+  { interval: 32, batch: 4, motion: 60 },
+  { interval: 16, batch: 64, motion: 48 },
+] as const;

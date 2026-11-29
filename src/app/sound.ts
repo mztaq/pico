@@ -195,6 +195,20 @@ function playCpuCue(ctx: AudioContext, start: number, cue: CpuCue): void {
   source.start(start);
 }
 
+/** Unlock the shared Pico audio context from a playback gesture. */
+export function prepareAlgorithmAudio(): void {
+  if (soundEnabled()) audio();
+}
+
+/** Pitch tracks the data value, using the same gain and envelope as Pico UI cues. */
+export function playAlgorithmTone(value: number, moving: boolean, duration: number, voices = 1): void {
+  if (!soundEnabled()) return;
+  const ctx = audio();
+  if (!ctx || ctx.state !== 'running') return;
+  const frequency = 220 * Math.pow(2, Math.max(0, Math.min(99, value)) / 38);
+  tone(ctx, frequency, ctx.currentTime + .005, Math.max(.025, duration), (moving ? .16 : .13) / Math.max(1, voices), 'triangle');
+}
+
 export function playCue(cue: Cue): void {
   if (!soundEnabled()) return;
   const ctx = audio();

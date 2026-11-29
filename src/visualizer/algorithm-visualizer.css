@@ -138,3 +138,18 @@
 @media (prefers-reduced-motion: reduce) {
   .algorithm-bar { transition: none; }
 }
+
+/* Keep the complete reference code visible and animate each stable bar identity. */
+.algorithm-workspace { grid-template-columns: minmax(0, 1fr) minmax(360px, 26%); }
+.algorithm-explainer-copy { min-width: 0; width: 100%; }
+.algorithm-code, .algorithm-code code { white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; }
+.algorithm-code { overflow-x: hidden; }
+.algorithm-bar { margin-left: 0; clip-path: inset(0 calc(var(--bar-gap) / 2) 0 calc(var(--bar-gap) / 2) round 3px 3px 1px 1px); transition: transform var(--bar-duration) linear, background-color 70ms linear; }
+.algorithm-bars[data-ultra-dense="true"] { --bar-gap: 0.5px; }
+.algorithm-bars[data-ultra-dense="true"] .algorithm-bar { clip-path: inset(0 calc(var(--bar-gap) / 2)); }
+@media (max-width: 1050px) {
+  .algorithm-workspace { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .algorithm-bar { transition: none; }
+}

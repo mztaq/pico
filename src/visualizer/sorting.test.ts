@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createAlgorithmFrames, createSortFrames, type SortAlgorithm } from './sorting';
+import { createAlgorithmFrames, createSortFrames, createVisualizationFrames, PLAYBACK_SPEEDS, type SortAlgorithm } from './sorting';
 
 describe('animated sorting identities', () => {
   const input = [73, 12, 44, 12, 99, 22];
@@ -20,5 +20,37 @@ describe('animated sorting identities', () => {
     const frames = createAlgorithmFrames([70, 20, 80], 'count', 50);
     expect(frames[2]?.sorted).toEqual([0]);
     expect(frames.at(-1)?.sorted).toEqual([0, 2]);
+  });
+});
+
+describe('large animated arrays and turbo playback', () => {
+  it('retains the exact trace and stable identities in compact snapshots', () => {
+    for (const algorithm of ['bubble', 'selection', 'insertion'] as const) {
+      const input = [51, 12, 51, 99, 10, 12];
+      const compact = createVisualizationFrames(input, algorithm);
+      const full = createAlgorithmFrames(input, algorithm);
+      expect(compact).toHaveLength(full.length);
+      compact.forEach((frame, index) => {
+        expect(Array.from(frame.values)).toEqual(full[index]!.values);
+        expect(Array.from(frame.ids!)).toEqual(full[index]!.ids);
+        expect(Array.from(frame.sorted)).toEqual(full[index]!.sorted);
+        expect(frame.operation).toEqual(full[index]!.operation);
+      });
+    }
+  });
+
+  it('supports 256 identities without truncating values or positions', () => {
+    const input = Array.from({ length: 256 }, (_, index) => 10 + Math.floor(index / 3));
+    const frames = createVisualizationFrames(input, 'bubble');
+    expect(frames[0]!.values).toBeInstanceOf(Uint16Array);
+    expect(Array.from(frames.at(-1)!.values)).toEqual(input);
+    expect(frames.at(-1)!.ids?.[255]).toBe(255);
+  });
+
+  it('batches turbo steps while keeping nonzero motion duration', () => {
+    const max = PLAYBACK_SPEEDS[4];
+    expect(max.batch / max.interval * 1000).toBeGreaterThan(1000);
+    expect(max.motion).toBeGreaterThan(max.interval);
+    expect(PLAYBACK_SPEEDS[0].batch).toBe(1);
   });
 });
