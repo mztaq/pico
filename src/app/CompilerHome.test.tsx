@@ -320,6 +320,11 @@ it('opens the Algorithm Visualizer without redundant header labels',async()=>{
  expect(container.querySelector('.algorithm-legend')).toBeNull();
  expect(container.querySelector('.algorithm-complexity')).toBeNull();
  expect(container.querySelector('.algorithm-toolbar .algorithm-play')).not.toBeNull();
+ expect(container.querySelector('.algorithm-toolbar [aria-label="New values"]')?.textContent).toContain('New values');
+ expect(container.querySelector('.algorithm-toolbar [aria-label="Reset"]')?.textContent).toContain('Reset');
+ expect(container.querySelector('.algorithm-toolbar [aria-label="Mute sound"], .algorithm-toolbar [aria-label="Enable sound"]')).toBeNull();
+ expect(container.querySelectorAll('.algorithm-select > select')).toHaveLength(2);
+ expect(container.querySelectorAll('.algorithm-select > svg')).toHaveLength(2);
  expect(container.querySelector('.algorithm-step-message')).toBeNull();
  expect(container.querySelector('.algorithm-app .pico-appbar-sep')).toBeNull();
  expect(container.querySelector('.algorithm-app .pico-appbar-tool')).toBeNull();

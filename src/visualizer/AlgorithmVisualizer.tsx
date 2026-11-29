@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Shuffle, Volume2, VolumeX } from 'lucide-react';
-import { soundEnabled, setSoundEnabled, onSoundChange, prepareAlgorithmAudio, playAlgorithmTone, playCue } from '../app/sound';
+import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Shuffle } from 'lucide-react';
+import { soundEnabled, onSoundChange, prepareAlgorithmAudio, playAlgorithmTone, playCue } from '../app/sound';
 import { loadSettings } from '../storage/settings';
 import { cssVariables, getTheme, contrastRatio } from '../app/themes';
 import { WorkspaceFluidBackground } from '../app/components/WorkspaceFluidBackground';
@@ -140,15 +140,15 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
       <div className="algorithm-content">
         <div className="algorithm-toolbar" role="toolbar" aria-label="Algorithm controls">
           <div className="algorithm-toolbar-main">
-            <select aria-label="Algorithm" value={algorithm} onChange={event => changeAlgorithm(event.target.value as AlgorithmId)}>
+            <div className="algorithm-select"><select aria-label="Algorithm" value={algorithm} onChange={event => changeAlgorithm(event.target.value as AlgorithmId)}>
               <optgroup label="Sorting">
                 {SORTING_ALGORITHMS.map(id => <option key={id} value={id}>{ALGORITHM_INFO[id].name}</option>)}
               </optgroup>
               <optgroup label="Other algorithms">
                 {OTHER_ALGORITHMS.map(id => <option key={id} value={id}>{ALGORITHM_INFO[id].name}</option>)}
               </optgroup>
-            </select>
-            <select aria-label="Array size" value={values.length} onChange={event => changeSize(Number(event.target.value))}>{ARRAY_SIZES.map(size => <option key={size} value={size}>{size} bars</option>)}</select>
+            </select><ChevronDown size={15} aria-hidden="true"/></div>
+            <div className="algorithm-select"><select aria-label="Array size" value={values.length} onChange={event => changeSize(Number(event.target.value))}>{ARRAY_SIZES.map(size => <option key={size} value={size}>{size} bars</option>)}</select><ChevronDown size={15} aria-hidden="true"/></div>
             {(algorithm === 'linear-search' || algorithm === 'count') && <label className="algorithm-target-label">{algorithm === 'linear-search' ? 'Search for' : 'Count ≥'}<input aria-label={algorithm === 'linear-search' ? 'Search target' : 'Count threshold'} type="number" min="10" max="99" value={targetDraft} onChange={event => changeTarget(event.target.value)} onBlur={() => setTargetDraft(String(target))}/></label>}
           </div>
           <div className="algorithm-toolbar-actions">
@@ -156,9 +156,8 @@ export function AlgorithmVisualizer({ onHome }: { onHome: () => void }) {
             <button type="button" className="algorithm-quiet-button" aria-label="Previous step" disabled={step === 0} onClick={() => advance(-1)}><ChevronLeft size={17}/> Back</button>
             <button type="button" className="algorithm-quiet-button" aria-label="Next step" disabled={done} onClick={() => advance(1)}><ChevronRight size={17}/> Step</button>
             <span className="algorithm-toolbar-divider" aria-hidden="true"/>
-            <button type="button" className="algorithm-quiet-button algorithm-icon-button" title="New values" aria-label="New values" onClick={() => reset(createRandomValues(values.length))}><Shuffle size={17}/></button>
-            <button type="button" className="algorithm-quiet-button algorithm-icon-button" title="Reset" aria-label="Reset" onClick={() => reset()}><RotateCcw size={17}/></button>
-            <button type="button" className="algorithm-quiet-button algorithm-icon-button algorithm-sound" title={sound ? 'Mute sound' : 'Enable sound'} aria-label={sound ? 'Mute sound' : 'Enable sound'} aria-pressed={sound} onClick={() => setSoundEnabled(!sound)}>{sound ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button>
+            <button type="button" className="algorithm-quiet-button" title="Generate a new random array" aria-label="New values" onClick={() => reset(createRandomValues(values.length))}><Shuffle size={16}/> New values</button>
+            <button type="button" className="algorithm-quiet-button" title="Restore the original array" aria-label="Reset" onClick={() => reset()}><RotateCcw size={16}/> Reset</button>
           </div>
         </div>
         <div className="algorithm-workspace">
