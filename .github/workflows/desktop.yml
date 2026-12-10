@@ -44,7 +44,7 @@ jobs:
           - name: macOS
             runner: macos-15-intel
             platform: macos
-            bundles: dmg
+            bundles: app,dmg
             target_flags: '--target universal-apple-darwin'
           - name: Linux
             runner: ubuntu-22.04
@@ -75,13 +75,23 @@ jobs:
         run: npm install --global @tauri-apps/cli@^2
       - name: Generate desktop icons
         run: tauri icon public/pico-logo.svg --output src-tauri/icons
+      - name: Generate disposable signing key for macOS PR packaging test
+        if: github.event_name == 'pull_request' && runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          key="$RUNNER_TEMP/pico-ci.key"
+          # Only disposable CI keys are used in PRs. Never expose release keys.
+          tauri signer generate --ci --password pico-ci-only --write-keys "$key" >/dev/null
+          printf 'PICO_UPDATER_PUBLIC_KEY=%s\n' "$(cat "$key.pub")" >> "$GITHUB_ENV"
+          printf 'PICO_CI_SIGNING_KEY_PATH=%s\n' "$key" >> "$GITHUB_ENV"
       - name: Configure signed native update build
         if: env.PICO_UPDATER_PUBLIC_KEY != ''
         run: node scripts/prepare-desktop-updater.mjs
       - name: Test native Discord workspace mapping
         run: cargo test --manifest-path src-tauri/Cargo.toml
       - name: Test updater-enabled Rust configuration before merge
-        if: github.event_name == 'pull_request' && vars.PICO_UPDATER_PUBLIC_KEY != ''
+        if: github.event_name == 'pull_request' && runner.os != 'macOS' && vars.PICO_UPDATER_PUBLIC_KEY != ''
         shell: bash
         env:
           PICO_UPDATER_PUBLIC_KEY: ${{ vars.PICO_UPDATER_PUBLIC_KEY }}
@@ -118,10 +128,14 @@ jobs:
         run: tauri build --bundles ${{ matrix.bundles }} ${{ matrix.target_flags }}
         env:
           APPLE_SIGNING_IDENTITY: '-'
-          TAURI_SIGNING_PRIVATE_KEY: ${{ github.ref == 'refs/heads/main' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ github.ref == 'refs/heads/main' && secrets.TAURI_SIGNING_PRIVATE_KEY || env.PICO_CI_SIGNING_KEY_PATH || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || (env.PICO_CI_SIGNING_KEY_PATH != '' && 'pico-ci-only') || '' }}
       - name: Stage one platform installer
         run: node scripts/stage-desktop-artifact.mjs ${{ matrix.platform }}
+      - name: Remove disposable PR signing key
+        if: always() && runner.os == 'macOS' && github.event_name == 'pull_request'
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/pico-ci.key" "$RUNNER_TEMP/pico-ci.key.pub"
       - uses: actions/upload-artifact@v7
         with:
           name: pico-${{ matrix.platform }}-${{ github.sha }}

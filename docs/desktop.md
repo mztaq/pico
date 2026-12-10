@@ -17,7 +17,7 @@ contain a second copy of the compilers.
   `__TAURI_INTERNALS__` marker. Only the native app on `/` receives Pico's
   workspace. Regular browsers still receive the landing page. This avoids a
   forced reinstall on launch URL migration.
-- **Desktop wrapper changes:** On a push to `main` changing native code or the desktop build workflow, Actions builds and tests Windows, macOS and Linux. After signing keys are configured, successful native builds automatically update the existing release with the three installers, universal macOS update archive and signed manifest. A manual run on main with `publish_existing_release` enabled also publishes a new version. Pull requests only build and test.
+- **Desktop wrapper changes:** On a push to `main` changing native code or the desktop build workflow, Actions builds and tests Windows, macOS and Linux. After signing keys are configured, successful native builds automatically update the existing release with the three installers, universal macOS update archive and signed manifest. A manual run on main with `publish_existing_release` enabled also publishes a new version. Pull requests only build and test. macOS PR checks also generate a disposable signing key and test both the DMG and the signed app archive. Production signing keys are never used in PRs.
 - **Updates:** The native updater checks at launch and shows a Pico critical update prompt with a single Restart button. Website-only changes still use the existing live website without an installer update.
 
 ## Releases and source archives
@@ -68,7 +68,7 @@ Install Rust, the Tauri 2 prerequisites for your OS, Node.js and the Tauri CLI:
 npm install --global @tauri-apps/cli@^2
 tauri icon public/pico-logo.svg --output src-tauri/icons
 tauri build --bundles nsis    # Windows
-# tauri build --bundles dmg --target universal-apple-darwin   # macOS
+# tauri build --bundles app,dmg --target universal-apple-darwin   # macOS
 # tauri build --bundles appimage   # Linux
 ```
 
