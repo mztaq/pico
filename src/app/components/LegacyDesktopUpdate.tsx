@@ -42,6 +42,9 @@ function cachedUpdate(): RequiredUpdate | null {
 function CriticalUpdateDialog({ notice }: { notice: RequiredUpdate }) {
   const dialog = useRef<HTMLElement>(null);
   const download = useRef<HTMLAnchorElement>(null);
+  const fallbackLink = useRef<HTMLInputElement>(null);
+  const [downloadRequested, setDownloadRequested] = useState(false);
+  const publicUrl = 'https://picompiler.pages.dev' + notice.href;
   const [theme] = useState(() => getTheme(loadSettings().theme));
   useLayoutEffect(() => {
     const html = document.documentElement;
@@ -92,7 +95,12 @@ function CriticalUpdateDialog({ notice }: { notice: RequiredUpdate }) {
           if (event.key === 'Tab' || event.key === 'Escape') {
             event.preventDefault();
             event.stopPropagation();
-            if (event.key === 'Tab') download.current?.focus();
+            if (event.key === 'Tab') {
+              const controls = [download.current, fallbackLink.current].filter((control): control is HTMLAnchorElement | HTMLInputElement => control !== null);
+              const index = controls.findIndex(control => control === document.activeElement);
+              const next = index < 0 ? (event.shiftKey ? controls.length - 1 : 0) : (index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length;
+              controls[next]?.focus();
+            }
           }
         }}>
         <div className="legacy-desktop-update-heading">
@@ -101,8 +109,14 @@ function CriticalUpdateDialog({ notice }: { notice: RequiredUpdate }) {
         </div>
         <p id="critical-update-description">Install the latest version of Pico to continue using the desktop app.</p>
         <div className="legacy-desktop-update-actions">
-          <a ref={download} href={notice.href} download><Download size={17} aria-hidden="true" />Download update</a>
+          {/* Use a regular same-window navigation. The server sends an attachment;
+              old embedded webviews may silently ignore HTML download attributes. */}
+          <a ref={download} href={notice.href} onClick={() => setDownloadRequested(true)}><Download size={17} aria-hidden="true" />Download update</a>
         </div>
+        {downloadRequested && <div className="legacy-desktop-update-fallback">
+          <p role="status">If the download did not start, copy this link into your browser.</p>
+          <input ref={fallbackLink} type="text" aria-label="Installer download link" value={publicUrl} readOnly onFocus={event => event.currentTarget.select()} onClick={event => event.currentTarget.select()} />
+        </div>}
       </section>
     </div>
   </>;
