@@ -15,6 +15,6 @@ tauri = { version = "2", features = [] }
 discord-rich-presence = "=1.1.0"
 tauri-plugin-updater = "2"
 tauri-plugin-dialog = "2"
-tokio = { version = "1", features = ["time"] }
+tokio = { version = "1", features = ["time", "sync"] }
 # Tauri generate_context! references serde_json for embedded plugin configuration.
 serde_json = "1"

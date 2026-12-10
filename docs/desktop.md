@@ -18,7 +18,7 @@ contain a second copy of the compilers.
   workspace. Regular browsers still receive the landing page. This avoids a
   forced reinstall on launch URL migration.
 - **Desktop wrapper changes:** On a push to `main` changing native code or the desktop build workflow, Actions builds and tests Windows, macOS and Linux. After signing keys are configured, successful native builds automatically update the existing release with the three installers, universal macOS update archive and signed manifest. A manual run on main with `publish_existing_release` enabled also publishes a new version. Pull requests only build and test. macOS PR checks also generate a disposable signing key and test both the DMG and the signed app archive. Production signing keys are never used in PRs.
-- **Updates:** The native updater checks at launch and shows a Pico critical update prompt with a single Restart button. Website-only changes still use the existing live website without an installer update.
+- **Updates:** The native updater checks at launch and opens a bundled Pico-styled critical update window with a single Restart button and download progress. The dialog is served from a local custom protocol restricted to the update webview; the remote website has no installer permissions. It reads the saved theme identifier from the hidden workspace if available, otherwise follows system light/dark appearance. The OS message box is a fallback only if the local window fails to load. Website-only changes still use the existing live website without an installer update.
 
 ## Releases and source archives
 
