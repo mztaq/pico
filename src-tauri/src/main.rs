@@ -24,7 +24,7 @@ fn main() {
             let title_tx = setup_tx.clone();
             let mut window = WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?;
             if updater::enabled() {
-                window = window.initialization_script("Object.defineProperty(window, '__PICO_NATIVE_UPDATER__', { value: true });");
+                window = window.visible(false).initialization_script("Object.defineProperty(window, '__PICO_NATIVE_UPDATER__', { value: true });");
             }
             window
                 .on_navigation(move |url| {

@@ -126,7 +126,7 @@ in Applications; Linux users replace their old AppImage. Close Pico and save
 work first. Keep the same app identifier and data directories. A legacy app
 has no native updater and cannot install or restart itself from the website.
 Once the signed updater-enabled build is installed, future native updates
-are checked at launch and installed after the user presses Restart. There is no Later button. Closing the native dialog does not silently install an update; the next launch checks again. If checking or installing fails, the current version remains available.
+are checked at launch and installed after the user presses Restart. There is no Later button. The signed native build checks before showing the workspace, with an eight-second check timeout. Closing the prompt exits Pico rather than bypassing the update or installing silently. If checking or installing fails, the current version remains available. Legacy notices remain persistent without blocking access to saved work, because those builds cannot install an update themselves.
 Normal website visitors never see the legacy prompt.
 
 The manifest is served at
