@@ -1,6 +1,3 @@
 node_modules/
 dist/
 *.log
-
-# Local PreMiD author metadata and activity build
-/discord-browser-local/

@@ -108,25 +108,4 @@ This is a native wrapper change: users of older installers must reinstall
 after the existing release is rebuilt and published. Website-only changes
 cannot add local IPC support to older wrappers.
 
-### Browser activity (optional)
-
-A regular website cannot directly connect to the local Discord RPC pipe.
-Use [PreMiD](https://premid.app/) with its supported desktop Discord client.
-The custom activity source is in `integrations/premid/Pico`. It uses the
-same Discord application ID and logo asset as the desktop app.
-
-1. Install PreMiD and open Discord desktop. Enable Discord activity sharing.
-2. In Discord enable Developer Mode under Advanced, then copy your own
-   Discord user ID (not the application ID).
-3. From a local clone of Pico run
-   `node scripts/prepare-discord-browser.mjs YOUR_DISCORD_USER_ID`.
-   The generated local folder contains the required PreMiD author metadata
-   and activity source. Do not commit this generated folder.
-4. In PreMiD settings enable Activity Developer Mode, open Developer,
-   click Load Activity and select `discord-browser-local/Pico`.
-5. Visit https://picompiler.pages.dev/app and switch workspaces.
-
-See [PreMiD loading instructions](https://docs.premid.app/v1/guide/loading-activities.html).
-The activity has not been submitted to the PreMiD public store. Browser
-users need PreMiD and the locally loaded activity; Android/iOS and Discord's
-web client alone do not support this desktop IPC integration.
+Rich Presence is exclusive to the desktop application.
