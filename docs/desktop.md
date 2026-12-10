@@ -80,7 +80,7 @@ the system webview may initially show its network error page.
 ## Discord Rich Presence
 
 New native builds use local Discord IPC on Windows, macOS and Linux. They
-display the current public workspace label, Pico logo, platform and elapsed
+display the current public workspace label, Pico logo and elapsed
 session time, with an Open Pico button. Discord must be running locally and
 activity sharing must be enabled in Discord's Activity Privacy settings.
 No Discord login, token, API proxy, or paid service is required. The native
