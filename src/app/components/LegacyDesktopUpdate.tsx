@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Download } from 'lucide-react';
+import { loadSettings } from '../../storage/settings';
+import { contrastRatio, cssVariables, getTheme } from '../themes';
 import { HomeLoading } from './WorkspaceLoading';
 import { isPicoDesktopWebview } from '../entry-route';
 import './legacy-desktop-update.css';
@@ -39,9 +41,28 @@ function cachedUpdate(): RequiredUpdate | null {
 
 function CriticalUpdateDialog({ notice }: { notice: RequiredUpdate }) {
   const download = useRef<HTMLAnchorElement>(null);
+  const [theme] = useState(() => getTheme(loadSettings().theme));
   useLayoutEffect(() => {
     const html = document.documentElement;
     const body = document.body;
+    // The real workspace is deliberately unmounted. Initialize its saved
+    // theme on the root so root-level design tokens resolve correctly.
+    const variables = {
+      ...cssVariables(theme),
+      '--on-accent': contrastRatio('#ffffff', theme.accent) >= contrastRatio('#000000', theme.accent) ? '#ffffff' : '#000000',
+      'color-scheme': theme.appearance,
+    };
+    const previous = Object.keys(variables).map(property => ({
+      property,
+      value: html.style.getPropertyValue(property),
+      priority: html.style.getPropertyPriority(property),
+    }));
+    const previousTheme = html.getAttribute('data-pico-theme');
+    const previousContrast = html.getAttribute('data-high-contrast');
+    for (const [property, value] of Object.entries(variables)) html.style.setProperty(property, value);
+    html.setAttribute('data-pico-theme', theme.id);
+    if (theme.highContrast) html.setAttribute('data-high-contrast', 'true');
+    else html.removeAttribute('data-high-contrast');
     const htmlOverflow = html.style.overflow;
     const bodyOverflow = body.style.overflow;
     html.style.overflow = 'hidden';
@@ -50,8 +71,16 @@ function CriticalUpdateDialog({ notice }: { notice: RequiredUpdate }) {
     return () => {
       html.style.overflow = htmlOverflow;
       body.style.overflow = bodyOverflow;
+      for (const { property, value, priority } of previous) {
+        if (value) html.style.setProperty(property, value, priority);
+        else html.style.removeProperty(property);
+      }
+      for (const [attribute, value] of [['data-pico-theme', previousTheme], ['data-high-contrast', previousContrast]] as const) {
+        if (value === null) html.removeAttribute(attribute);
+        else html.setAttribute(attribute, value);
+      }
     };
-  }, []);
+  }, [theme]);
 
   return <>
     <div className="legacy-desktop-update-background" aria-hidden="true" inert><HomeLoading /></div>
