@@ -14,11 +14,12 @@ const manifest = {
       size: 10,
       parts: 3,
       sha256: 'a'.repeat(64),
+      version: '0.2.100',
     },
   },
 };
-function make(method = 'GET', range) {
-  const request = new Request('https://example.pages.dev/downloads/' + filename, {
+function make(method = 'GET', range, version) {
+  const request = new Request('https://example.pages.dev/downloads/' + filename + (version ? '?v=' + version : ''), {
     method,
     headers: range ? { Range: range } : undefined,
   });
@@ -67,6 +68,10 @@ describe('Cloudflare Pages installer download', () => {
     expect((await make('GET', 'bytes=15-20')).status).toBe(416);
     expect((await make('GET', 'bytes=8-4')).status).toBe(416);
     expect((await make('GET', 'bytes=1-4,6-8')).status).toBe(416);
+  });
+  it('rejects stale updater payloads instead of returning the wrong signed binary', async () => {
+    expect((await make('GET', undefined, '0.2.99')).status).toBe(409);
+    expect((await make('HEAD', undefined, '0.2.100')).status).toBe(200);
   });
   it('rejects unknown installer names', async () => {
     const request = new Request('https://example.pages.dev/downloads/foo.exe');

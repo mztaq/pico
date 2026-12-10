@@ -17,28 +17,12 @@ contain a second copy of the compilers.
   `__TAURI_INTERNALS__` marker. Only the native app on `/` receives Pico's
   workspace. Regular browsers still receive the landing page. This avoids a
   forced reinstall on launch URL migration.
-- **Desktop wrapper changes:** The GitHub Actions **Desktop installers**
-  workflow builds Windows, macOS and Linux packages on relevant code changes
-  or manual dispatch. Every build stages exactly one installer per OS:
-  Windows NSIS EXE, universal macOS DMG and Linux AppImage. A universal DMG
-  supports both Apple Silicon and Intel. Builds are uploaded as temporary
-  Actions artifacts and do not automatically change GitHub Releases.
-- **Publishing:** Only a manual `workflow_dispatch` on `main`, with
-  `publish_existing_release` enabled and every platform build successful,
-  replaces assets on the **existing** `desktop-v0.1.0-build.10` release.
-  That job backs up its previous assets, uploads the new three installers,
-  deletes the superseded MSI, per-architecture DMGs and DEB, and verifies
-  exactly three assets. It never creates a second release. Run this only
-  after test/build checks are green.
+- **Desktop wrapper changes:** On a push to `main` changing native code or the desktop build workflow, Actions builds and tests Windows, macOS and Linux. After signing keys are configured, successful native builds automatically update the existing release with the three installers, universal macOS update archive and signed manifest. A manual run on main with `publish_existing_release` enabled also publishes a new version. Pull requests only build and test.
+- **Updates:** The native updater checks at launch and shows a Pico critical update prompt with a single Restart button. Website-only changes still use the existing live website without an installer update.
 
 ## Releases and source archives
 
-The existing stable [Pico for Desktop release](https://github.com/mztaq/pico/releases/tag/desktop-v0.1.0-build.10)
-remains the sole release. On the first main-branch deployment after this
-change, the publish workflow backs up the six existing release files, replaces
-them with the three verified Windows, universal macOS and Linux installers,
-then packages the three binaries for public Cloudflare Pages downloads.
-Later deployments reuse the three existing release assets.
+The existing stable [Pico for Desktop release](https://github.com/mztaq/pico/releases/tag/desktop-v0.1.0-build.10) remains the sole release. Signed releases include three normal installers, a macOS update archive, and `Pico_latest.json`. Cloudflare hosts the reconstructed downloads and signed update manifest. The workflow deploys again after a successful desktop release. No second GitHub release is created.
 
 The website reads the public `/download-assets/manifest.json` and serves
 downloads from `/downloads/` on Cloudflare, not from GitHub release URLs.
@@ -109,3 +93,48 @@ after the existing release is rebuilt and published. Website-only changes
 cannot add local IPC support to older wrappers.
 
 Rich Presence is exclusive to the desktop application.
+
+## One-time updater setup
+
+Tauri requires signed update payloads. Generate and securely back up the signing key on a trusted computer, not inside the repository:
+
+```sh
+npm install --global @tauri-apps/cli@^2
+tauri signer generate -w ~/.tauri/pico.key
+```
+
+On Windows PowerShell use `tauri signer generate -w "$HOME/.tauri/pico.key"`.
+Keep the private key and its password offline as a backup. Never commit or
+share the private key. In GitHub > Settings > Secrets and variables > Actions:
+
+- **Variables:** `PICO_UPDATER_PUBLIC_KEY` = entire contents of `pico.key.pub`.
+- **Secrets:** `TAURI_SIGNING_PRIVATE_KEY` = entire contents of `pico.key`.
+- **Secrets:** `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` = the password used to create the key (if any).
+
+Merge the Discord Rich Presence PR before the updater PR. After setting the
+keys, run Desktop installers on main with publish_existing_release enabled
+if a new signed native build has not already published. Each signed build uses
+a monotonic version `0.2.<workflow run number>`. Never rotate or lose the
+signing key without planning a migration. The build fails rather than publishing
+unsigned artifacts. Unsigned PR/local builds do not run the updater. Do not
+distribute them to users.
+
+The existing website shows a persistent Pico critical update notice (without a skip or dismiss button) in legacy desktop
+webviews only after a valid published update manifest is available. Windows
+users run the new NSIS installer over their copy; macOS users replace Pico.app
+in Applications; Linux users replace their old AppImage. Close Pico and save
+work first. Keep the same app identifier and data directories. A legacy app
+has no native updater and cannot install or restart itself from the website.
+Once the signed updater-enabled build is installed, future native updates
+are checked at launch and installed after the user presses Restart. There is no Later button. The signed native build checks before showing the workspace, with an eight-second check timeout. Closing the prompt exits Pico rather than bypassing the update or installing silently. If checking or installing fails, the current version remains available. Legacy notices remain persistent without blocking access to saved work, because those builds cannot install an update themselves.
+Normal website visitors never see the legacy prompt.
+
+The manifest is served at
+`https://picompiler.pages.dev/download-assets/latest.json`. Tauri checks the
+embedded public key against each downloaded update before installation.
+The webview has no updater IPC capabilities. A mismatched versioned download
+returns 409 instead of returning an unrelated release binary. OS signing
+and notarization are separate from Tauri update signatures; security warnings
+and OS permissions may still apply. Verify Windows, Intel and Apple Silicon
+macOS and Linux updates from a real installed older signed build before
+announcing the feature.
