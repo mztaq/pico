@@ -2,6 +2,7 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
+import { getTheme, cssVariables, contrastRatio } from '../themes';
 import { LegacyDesktopUpdate } from './LegacyDesktopUpdate';
 
 const manifest = {
@@ -29,6 +30,7 @@ describe('required legacy desktop update', () => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Windows NT 10.0');
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
     localStorage.removeItem(key);
+    localStorage.removeItem('pico.settings.v6');
     host = document.createElement('div');
     document.body.append(host);
     root = createRoot(host);
@@ -38,6 +40,7 @@ describe('required legacy desktop update', () => {
     await act(async () => root.unmount());
     host.remove();
     localStorage.removeItem(key);
+    localStorage.removeItem('pico.settings.v6');
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     if (original) Object.defineProperty(window, '__TAURI_INTERNALS__', original);
@@ -77,6 +80,32 @@ describe('required legacy desktop update', () => {
     expect(host.querySelector('[role="alertdialog"]')).not.toBeNull();
     expect(localStorage.getItem(key)).not.toBeNull();
   });
+
+  it.each(['catppuccin-mocha', 'github-light', 'everforest', 'high-contrast-red'])(
+    'uses the saved %s theme without mounting the workspace', async id => {
+      localStorage.setItem('pico.settings.v6', JSON.stringify({ theme: id }));
+      const theme = getTheme(id);
+      const html = document.documentElement;
+      const previousAccent = html.style.getPropertyValue('--accent');
+      const previousScheme = html.style.getPropertyValue('color-scheme');
+      vi.stubGlobal('fetch', vi.fn(async () => validResponse()));
+      await act(async () => render());
+      expect(host.querySelector('[role="alertdialog"]')).not.toBeNull();
+      expect(host.querySelector('#workspace')).toBeNull();
+      expect(html.getAttribute('data-pico-theme')).toBe(id);
+      expect(html.style.getPropertyValue('--accent')).toBe(theme.accent);
+      expect(html.style.getPropertyValue('--accent-fill')).toBe(cssVariables(theme)['--accent-fill']);
+      expect(html.style.getPropertyValue('--surface-raised')).toBe(theme.ui.surfaceRaised);
+      expect(html.style.getPropertyValue('--text')).toBe(theme.text);
+      expect(html.style.getPropertyValue('color-scheme')).toBe(theme.appearance);
+      expect(html.style.getPropertyValue('--on-accent')).toBe(contrastRatio('#ffffff', theme.accent) >= contrastRatio('#000000', theme.accent) ? '#ffffff' : '#000000');
+      expect(html.hasAttribute('data-high-contrast')).toBe(Boolean(theme.highContrast));
+      await act(async () => root.unmount());
+      root = createRoot(host);
+      expect(html.style.getPropertyValue('--accent')).toBe(previousAccent);
+      expect(html.style.getPropertyValue('color-scheme')).toBe(previousScheme);
+    }
+  );
 
   it('does not mount workspaces while checking the manifest', async () => {
     let resolve!: (value: ReturnType<typeof validResponse>) => void;
