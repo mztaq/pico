@@ -10,6 +10,7 @@ const ALLOWED = new Set([
   'Pico_universal.dmg',
   'Pico_amd64.deb',
   'Pico_amd64.AppImage',
+  'Pico_universal.app.tar.gz',
 ]);
 
 const notAvailable = () => new Response('Downloads are not available yet', { status: 503 });
@@ -39,6 +40,10 @@ export async function onRequest({ request, env, params }) {
     typeof hash !== 'string' || !/^[0-9a-f]{64}$/.test(hash)
   ) return notAvailable();
 
+  const requestedVersion = new URL(request.url).searchParams.get('v');
+  if (requestedVersion !== null && requestedVersion !== file.version) {
+    return new Response('Update version changed. Check for updates again.', { status: 409, headers: { 'Cache-Control': 'no-store' } });
+  }
   let start = 0;
   let end = size - 1;
   let status = 200;
@@ -68,7 +73,7 @@ export async function onRequest({ request, env, params }) {
     'Content-Length': String(end - start + 1),
     'Accept-Ranges': 'bytes',
     'ETag': `"${hash}"`,
-    'Cache-Control': 'public, max-age=3600',
+    'Cache-Control': requestedVersion ? 'public, max-age=3600' : 'public, max-age=0, must-revalidate',
     'X-Content-Type-Options': 'nosniff',
   });
   if (status === 206) headers.set('Content-Range', `bytes ${start}-${end}/${size}`);

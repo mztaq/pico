@@ -3,14 +3,24 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+  workflow_run:
+    workflows: [Desktop installers]
+    types: [completed]
+    branches: [main]
+concurrency:
+  group: pico-cloudflare-production-deploy
+  cancel-in-progress: false
 permissions:
   contents: write
   actions: read
 jobs:
   publish:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -25,8 +35,9 @@ jobs:
           gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
           actual=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | sort)
           expected_new=$(printf '%s\n' Pico_x64-setup.exe Pico_universal.dmg Pico_amd64.AppImage | sort)
+          expected_signed=$(printf '%s\n' Pico_x64-setup.exe Pico_universal.dmg Pico_amd64.AppImage Pico_universal.app.tar.gz Pico_latest.json | sort)
           expected_old=$(printf '%s\n' Pico_x64-setup.exe Pico_x64_en-US.msi Pico_aarch64.dmg Pico_x64.dmg Pico_amd64.deb Pico_amd64.AppImage | sort)
-          if [[ "$actual" == "$expected_new" ]]; then
+          if [[ "$actual" == "$expected_new" || "$actual" == "$expected_signed" ]]; then
             echo "migrate=false" >> "$GITHUB_OUTPUT"
             echo "Already three assets in the original release."
             exit 0
@@ -114,6 +125,11 @@ jobs:
           import hashlib, json, time, urllib.request
           from pathlib import Path
           manifest = json.loads(Path('public/download-assets/manifest.json').read_text())
+          latest_path = Path('public/download-assets/latest.json')
+          if latest_path.exists():
+              local = json.loads(latest_path.read_text())
+              with urllib.request.urlopen('https://picompiler.pages.dev/download-assets/latest.json', timeout=30) as response:
+                  assert json.load(response) == local, 'Public updater manifest mismatch'
           import re
           deploy_log = Path(__import__('os').environ['RUNNER_TEMP'], 'pico-deployment.log').read_text()
           match = re.search(r'https://[a-z0-9]+\.picompiler\.pages\.dev', deploy_log)
@@ -128,6 +144,8 @@ jobs:
                   except Exception as exc: print(base, path, exc, flush=True)
           for name, details in manifest['files'].items():
               url = 'https://picompiler.pages.dev/downloads/' + name
+              if details['version'].startswith('0.2.'):
+                  url += '?v=' + details['version']
               last_error = None
               for attempt in range(8):
                   try:

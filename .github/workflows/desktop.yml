@@ -1,7 +1,6 @@
 name: Desktop installers
 
-# Build one installer for each operating system. Existing public release is
-# never replaced automatically by a pull request, merge, or web-only change.
+# Publish signed native changes on main only, after all OS builds and web checks succeed.
 on:
   workflow_dispatch:
     inputs:
@@ -14,6 +13,8 @@ on:
       - 'src-tauri/**'
       - 'public/pico-logo.svg'
       - 'scripts/stage-desktop-artifact.mjs'
+      - 'scripts/prepare-desktop-updater.mjs'
+      - 'scripts/create-desktop-update-manifest.mjs'
       - '.github/workflows/desktop.yml'
   push:
     branches: [main]
@@ -21,6 +22,8 @@ on:
       - 'src-tauri/**'
       - 'public/pico-logo.svg'
       - 'scripts/stage-desktop-artifact.mjs'
+      - 'scripts/prepare-desktop-updater.mjs'
+      - 'scripts/create-desktop-update-manifest.mjs'
       - '.github/workflows/desktop.yml'
 
 permissions:
@@ -49,6 +52,8 @@ jobs:
             bundles: appimage
             target_flags: ''
     runs-on: ${{ matrix.runner }}
+    env:
+      PICO_UPDATER_PUBLIC_KEY: ${{ github.ref == 'refs/heads/main' && vars.PICO_UPDATER_PUBLIC_KEY || '' }}
     steps:
       - uses: actions/checkout@v7
       - name: Install Linux WebKit dependencies
@@ -70,12 +75,17 @@ jobs:
         run: npm install --global @tauri-apps/cli@^2
       - name: Generate desktop icons
         run: tauri icon public/pico-logo.svg --output src-tauri/icons
+      - name: Configure signed native update build
+        if: env.PICO_UPDATER_PUBLIC_KEY != ''
+        run: node scripts/prepare-desktop-updater.mjs
       - name: Test native Discord workspace mapping
         run: cargo test --manifest-path src-tauri/Cargo.toml
       - name: Build one desktop installer
         run: tauri build --bundles ${{ matrix.bundles }} ${{ matrix.target_flags }}
         env:
           APPLE_SIGNING_IDENTITY: '-'
+          TAURI_SIGNING_PRIVATE_KEY: ${{ github.ref == 'refs/heads/main' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
       - name: Stage one platform installer
         run: node scripts/stage-desktop-artifact.mjs ${{ matrix.platform }}
       - uses: actions/upload-artifact@v7
@@ -98,12 +108,11 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
-  # Manual main-branch action only. NEVER create a second release or publish
-  # a PR's binaries. Keep an artifact backup of the currently published files.
+  # Signed main builds only. Never create a second release or publish PR binaries.
   publish-existing-release:
     name: Update the existing single Pico release
     needs: [validate-web, build-desktop]
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_existing_release == true && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && vars.PICO_UPDATER_PUBLIC_KEY != '' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_existing_release == true))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -116,18 +125,20 @@ jobs:
           pattern: pico-*
           path: release-staging
           merge-multiple: true
-      - name: Verify three built assets
+      - name: Reject an older or duplicate release run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: desktop-v0.1.0-build.10
         shell: bash
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          expected={'Pico_x64-setup.exe','Pico_universal.dmg','Pico_amd64.AppImage'}
-          files={p.name for p in Path('release-staging').iterdir() if p.is_file()}
-          assert files==expected, f'Expected exactly 3 OS installers, got {files}'
-          for p in Path('release-staging').iterdir():
-              assert p.stat().st_size > 0, f'Empty installer: {p}'
-              print(p.name, p.stat().st_size)
-          PY
+          set -euo pipefail
+          mkdir -p current-release
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fxq Pico_latest.json; then
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern Pico_latest.json --dir current-release
+            node --input-type=module -e 'import fs from "node:fs"; const v=JSON.parse(fs.readFileSync("current-release/Pico_latest.json","utf8")).version; if(!/^0\.2\.[1-9]\d*$/.test(v)||Number(v.split(".")[2])>=Number(process.env.GITHUB_RUN_NUMBER))throw new Error("Refusing to overwrite a newer or equal signed release");'
+          fi
+      - name: Assemble signed update manifest
+        run: node scripts/create-desktop-update-manifest.mjs release-staging
       - name: Back up old assets from existing release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -153,13 +164,14 @@ jobs:
           set -euo pipefail
           # Only the existing release is modified, never created or deleted.
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
-          gh release upload "$TAG" release-staging/* --clobber --repo "$GITHUB_REPOSITORY"
+          gh release upload "$TAG" release-staging/Pico_x64-setup.exe release-staging/Pico_universal.dmg release-staging/Pico_amd64.AppImage release-staging/Pico_universal.app.tar.gz --clobber --repo "$GITHUB_REPOSITORY"
+          gh release upload "$TAG" release-staging/Pico_latest.json --clobber --repo "$GITHUB_REPOSITORY"
           for obsolete in Pico_x64_en-US.msi Pico_aarch64.dmg Pico_x64.dmg Pico_amd64.deb; do
             if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fxq "$obsolete"; then
               gh release delete-asset "$TAG" "$obsolete" --yes --repo "$GITHUB_REPOSITORY"
             fi
           done
           actual=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | sort)
-          expected=$(printf '%s\n' Pico_x64-setup.exe Pico_universal.dmg Pico_amd64.AppImage | sort)
+          expected=$(printf '%s\n' Pico_x64-setup.exe Pico_universal.dmg Pico_amd64.AppImage Pico_universal.app.tar.gz Pico_latest.json | sort)
           test "$actual" = "$expected"
-          echo "Existing $TAG contains exactly one Windows, one universal macOS, and one Linux installer."
+          echo "Existing $TAG contains three installers, the macOS update archive and the update manifest."
