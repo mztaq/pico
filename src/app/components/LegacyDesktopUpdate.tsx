@@ -97,7 +97,7 @@ function CriticalUpdateDialog({ notice }: { notice: RequiredUpdate }) {
         }}>
         <div className="legacy-desktop-update-heading">
           <img className="legacy-desktop-update-logo" src="/pico-logo.svg" alt="" width={48} height={48} />
-          <h1 id="critical-update-title">Critical update</h1>
+          <h1 id="critical-update-title">Update Pico</h1>
         </div>
         <p id="critical-update-description">Install the latest version of Pico to continue using the desktop app.</p>
         <div className="legacy-desktop-update-actions">

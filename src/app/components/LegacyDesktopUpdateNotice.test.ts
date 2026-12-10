@@ -56,7 +56,7 @@ describe('required legacy desktop update', () => {
     const dialog = host.querySelector('[role="alertdialog"]');
     const link = dialog?.querySelector('a');
     expect(dialog?.getAttribute('aria-modal')).toBe('true');
-    expect(dialog?.querySelector('h1')?.textContent).toBe('Critical update');
+    expect(dialog?.querySelector('h1')?.textContent).toBe('Update Pico');
     expect(dialog?.querySelector('#critical-update-description')?.textContent).toBe('Install the latest version of Pico to continue using the desktop app.');
     expect(dialog?.querySelector('.legacy-desktop-update-logo')?.getAttribute('src')).toBe('/pico-logo.svg');
     expect(dialog?.querySelector('.legacy-desktop-update-release')).toBeNull();
