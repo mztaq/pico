@@ -67,6 +67,7 @@ describe('required legacy desktop update', () => {
     expect(dialog?.textContent).not.toMatch(/Discord|Later|Skip|Dismiss/i);
     expect(link?.textContent).toBe('Download update');
     expect(link?.getAttribute('href')).toBe('/downloads/Pico_x64-setup.exe');
+    expect(link?.hasAttribute('download')).toBe(false);
     expect(dialog?.querySelectorAll('a,button')).toHaveLength(1);
     expect(host.querySelector('#workspace')).toBeNull();
     expect(document.body.style.overflow).toBe('hidden');
@@ -81,6 +82,26 @@ describe('required legacy desktop update', () => {
     expect(tab.defaultPrevented).toBe(true);
     expect(host.querySelector('[role="alertdialog"]')).not.toBeNull();
     expect(localStorage.getItem(key)).not.toBeNull();
+  });
+
+  it('uses a normal attachment link and reveals a browser fallback after clicking', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => validResponse()));
+    await act(async () => render());
+    const dialog = host.querySelector('[role="alertdialog"]');
+    const link = dialog?.querySelector('a');
+    expect(dialog?.querySelector('input')).toBeNull();
+    // Prevent jsdom navigation while allowing the actual React click handler.
+    link?.addEventListener('click', event => event.preventDefault());
+    await act(async () => { link?.click(); });
+    const fallback = dialog?.querySelector('input');
+    expect(fallback?.value).toBe('https://picompiler.pages.dev/downloads/Pico_x64-setup.exe');
+    expect(fallback?.readOnly).toBe(true);
+    expect(host.querySelector('#workspace')).toBeNull();
+    link?.focus();
+    link?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    expect(document.activeElement).toBe(fallback);
+    fallback?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    expect(document.activeElement).toBe(link);
   });
 
   it.each(['catppuccin-mocha', 'github-light', 'everforest', 'high-contrast-red'])(

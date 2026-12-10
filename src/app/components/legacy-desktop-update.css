@@ -90,3 +90,22 @@
   outline: 2px solid var(--ds-focus, #cba6f7);
   outline-offset: 3px;
 }
+.legacy-desktop-update-fallback {
+  display: grid;
+  gap: 8px;
+}
+.legacy-desktop-update-fallback p {
+  font-size: 13px;
+}
+.legacy-desktop-update-fallback input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--ds-line-strong, #45455c);
+  border-radius: 8px;
+  background: var(--ds-panel, #252536);
+  color: var(--ds-text, #cdd6f4);
+  font: 13px/1.5 var(--ds-font-ui);
+  user-select: text;
+  cursor: text;
+}

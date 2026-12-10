@@ -42,6 +42,9 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname === '/pico-online.txt') return;
+  // Never intercept, cache, or substitute the app shell for installers and
+  // update metadata. Let the webview receive the real attachment response.
+  if (url.pathname.startsWith('/downloads/') || url.pathname.startsWith('/download-assets/')) return;
   const appNavigation = request.mode === 'navigate' && (url.pathname === '/app' || url.pathname.startsWith('/app/'));
   const shellNavigation = request.mode === 'navigate';
   const staticAsset = url.pathname.startsWith('/assets/') || url.pathname.startsWith('/python-runtime/') || url.pathname === '/pico-logo.svg' || url.pathname === '/manifest.webmanifest';
