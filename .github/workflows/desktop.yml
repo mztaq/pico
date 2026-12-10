@@ -80,6 +80,16 @@ jobs:
         run: node scripts/prepare-desktop-updater.mjs
       - name: Test native Discord workspace mapping
         run: cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Test updater-enabled Rust configuration before merge
+        if: github.event_name == 'pull_request' && vars.PICO_UPDATER_PUBLIC_KEY != ''
+        shell: bash
+        env:
+          PICO_UPDATER_PUBLIC_KEY: ${{ vars.PICO_UPDATER_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          trap 'git restore src-tauri/tauri.conf.json src-tauri/Cargo.toml' EXIT
+          node scripts/prepare-desktop-updater.mjs
+          cargo test --manifest-path src-tauri/Cargo.toml
       - name: Build Linux AppImage
         if: runner.os == 'Linux'
         shell: bash
@@ -144,6 +154,10 @@ jobs:
       group: pico-existing-desktop-release
       cancel-in-progress: false
     steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - uses: actions/download-artifact@v8
         with:
           pattern: pico-*
