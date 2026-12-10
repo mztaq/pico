@@ -112,6 +112,9 @@ function Privacy() {
       <p>When you submit a report, its type, workspace, description, optional email address and screenshots are sent to the Pico team through Resend. Cloudflare Turnstile verifies submissions and security controls help prevent abuse. Reports are separate from optional analytics. Avoid including passwords or other sensitive information.</p>
       <p>When you use Pico MCP, the code, diagrams or other inputs you submit are processed by Pico’s authenticated server endpoint. Your connected client has its own privacy policy.</p>
     </Section>
+    <Section title="Discord activity">
+      <p>New Pico desktop builds share the current workspace name, platform and session start time with your local Discord client when activity sharing is enabled in Discord. Browser activity requires an optional PreMiD integration. Pico does not send your code, project names, console input or other project content. Manage visibility through Discord’s Activity Privacy settings or disable the browser activity in PreMiD.</p>
+    </Section>
     <Section title="Retention and controls">
       <p>Optional records are retained for approximately 90 days, potentially renewed through continued use. Cookie Settings lets you withdraw consent; turning both optional categories off clears the identifier and requests deletion of linked records. You can clear local browser storage yourself.</p>
     </Section>
