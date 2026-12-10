@@ -44,7 +44,18 @@ jobs:
           gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$RELEASE_TAG" \
             -f sha="$latest_sha" -F force=true >/dev/null
 
-          updated_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq '.object.sha')
+          # GitHub's read API may briefly return the previous ref after PATCH.
+          # Verify the real tag with bounded retries; never ignore a mismatch.
+          updated_sha=""
+          for attempt in {1..10}; do
+            if updated_sha=$(gh api -H 'Cache-Control: no-cache' "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq '.object.sha'); then
+              if [[ "$updated_sha" == "$latest_sha" ]]; then
+                break
+              fi
+            fi
+            echo "Waiting for release tag verification (attempt $attempt/10)"
+            if [[ "$attempt" != 10 ]]; then sleep 3; fi
+          done
           if [[ "$updated_sha" != "$latest_sha" ]]; then
             echo "::error::Release tag was not updated to latest main" >&2
             exit 1

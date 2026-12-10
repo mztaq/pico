@@ -6,7 +6,6 @@ import { HomeLoading } from './WorkspaceLoading';
 import { isPicoDesktopWebview } from '../entry-route';
 import './legacy-desktop-update.css';
 
-const REQUIRED_UPDATE_KEY = 'pico.desktop.required-update.v1';
 const CHECK_TIMEOUT_MS = 8000;
 
 function isLegacyDesktop(host: object): boolean {
@@ -30,13 +29,6 @@ type RequiredUpdate = { href: string; version: string };
 function requiredUpdate(manifest: UpdateManifest): RequiredUpdate | null {
   const href = legacyInstaller(window, navigator.userAgent, manifest);
   return href && typeof manifest.version === 'string' ? { href, version: manifest.version } : null;
-}
-
-function cachedUpdate(): RequiredUpdate | null {
-  try {
-    const raw = localStorage.getItem(REQUIRED_UPDATE_KEY);
-    return raw ? requiredUpdate(JSON.parse(raw) as UpdateManifest) : null;
-  } catch { return null; }
 }
 
 function CriticalUpdateDialog({ notice }: { notice: RequiredUpdate }) {
@@ -126,45 +118,50 @@ function CriticalUpdateDialog({ notice }: { notice: RequiredUpdate }) {
  * is known. Current native builds and ordinary browsers bypass this gate.
  */
 export function LegacyDesktopUpdate({ children }: { children?: ReactNode }) {
+  // Capture connectivity once per page launch. Reconnecting is deliberately
+  // not an update trigger: an offline session must not lose its workspace.
+  const [checkAtLaunch] = useState(() => isLegacyDesktop(window) && navigator.onLine);
   const [notice, setNotice] = useState<RequiredUpdate | null | undefined>(() =>
-    isLegacyDesktop(window) ? cachedUpdate() ?? undefined : null
+    checkAtLaunch ? undefined : null
   );
 
   useEffect(() => {
-    if (!isLegacyDesktop(window)) return;
+    if (!checkAtLaunch) return;
     const abort = new AbortController();
-    let active = true;
+    let settled = false;
     const finish = (next: RequiredUpdate | null) => {
-      if (active) setNotice(next);
-    };
-    const fallback = () => finish(cachedUpdate());
-    const timer = window.setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      window.removeEventListener('offline', onOffline);
       abort.abort();
-      fallback();
-    }, CHECK_TIMEOUT_MS);
+      setNotice(next);
+    };
+    const onOffline = () => finish(null);
+    const timer = window.setTimeout(onOffline, CHECK_TIMEOUT_MS);
+    window.addEventListener('offline', onOffline);
+    if (!navigator.onLine) {
+      onOffline();
+      return;
+    }
 
     void (async () => {
       try {
         const response = await fetch('/download-assets/latest.json', { cache: 'no-store', signal: abort.signal });
-        if (!response.ok) { fallback(); return; }
+        if (settled) return;
+        if (!response.ok || !navigator.onLine) { finish(null); return; }
         const manifest = await response.json() as UpdateManifest;
-        if (!active || abort.signal.aborted) return;
-        const next = requiredUpdate(manifest);
-        if (next) {
-          try { localStorage.setItem(REQUIRED_UPDATE_KEY, JSON.stringify(manifest)); } catch { /* storage optional */ }
-          finish(next);
-        } else {
-          fallback();
-        }
-      } catch { fallback(); }
-      finally { window.clearTimeout(timer); }
+        if (settled) return;
+        finish(navigator.onLine ? requiredUpdate(manifest) : null);
+      } catch { finish(null); }
     })();
     return () => {
-      active = false;
+      settled = true;
       window.clearTimeout(timer);
+      window.removeEventListener('offline', onOffline);
       abort.abort();
     };
-  }, []);
+  }, [checkAtLaunch]);
 
   if (notice === undefined) return null;
   if (notice) return <CriticalUpdateDialog notice={notice} />;
