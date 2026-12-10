@@ -66,23 +66,22 @@
 }
 .legacy-desktop-update-actions {
   display: flex;
-  justify-content: flex-end;
-  padding-top: 20px;
-  border-top: 1px solid var(--ds-line, #34344a);
+  width: 100%;
 }
 .legacy-desktop-update a {
-  display: inline-flex;
+  display: flex;
+  width: 100%;
   justify-content: center;
   align-items: center;
   gap: 9px;
   box-sizing: border-box;
-  min-height: 44px;
-  padding: 11px 20px;
+  min-height: 52px;
+  padding: 14px 20px;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 12px;
   background: var(--ds-accent-fill, #cba6f7);
   color: var(--ds-on-accent, #11111b);
-  font: 600 14px/1.4 var(--ds-font-ui);
+  font: 600 15px/1.4 var(--ds-font-ui);
   text-decoration: none;
   cursor: pointer;
 }
@@ -90,7 +89,4 @@
 .legacy-desktop-update a:focus-visible {
   outline: 2px solid var(--ds-focus, #cba6f7);
   outline-offset: 3px;
-}
-@media (max-width: 400px) {
-  .legacy-desktop-update-actions a { width: 100%; }
 }
