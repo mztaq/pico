@@ -80,7 +80,31 @@ jobs:
         run: node scripts/prepare-desktop-updater.mjs
       - name: Test native Discord workspace mapping
         run: cargo test --manifest-path src-tauri/Cargo.toml
-      - name: Build one desktop installer
+      - name: Build Linux AppImage
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+          TAURI_SIGNING_PRIVATE_KEY: ${{ github.ref == 'refs/heads/main' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
+        run: |
+          set -euo pipefail
+          df -h . /tmp
+          for attempt in 1 2 3; do
+            rm -rf src-tauri/target/release/bundle/appimage
+            log="$RUNNER_TEMP/pico-appimage-$attempt.log"
+            if tauri build --verbose --bundles appimage 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            if [[ "$attempt" == 3 ]] || ! grep -Fq 'failed to run linuxdeploy' "$log"; then
+              exit 1
+            fi
+            echo "::warning::Linux AppImage packaging failed; retrying with a clean AppDir"
+            df -h . /tmp
+            sleep 10
+          done
+      - name: Build Windows or macOS installer
+        if: runner.os != 'Linux'
         run: tauri build --bundles ${{ matrix.bundles }} ${{ matrix.target_flags }}
         env:
           APPLE_SIGNING_IDENTITY: '-'
