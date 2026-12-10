@@ -40,6 +40,7 @@ function cachedUpdate(): RequiredUpdate | null {
 }
 
 function CriticalUpdateDialog({ notice }: { notice: RequiredUpdate }) {
+  const dialog = useRef<HTMLElement>(null);
   const download = useRef<HTMLAnchorElement>(null);
   const [theme] = useState(() => getTheme(loadSettings().theme));
   useLayoutEffect(() => {
@@ -67,7 +68,7 @@ function CriticalUpdateDialog({ notice }: { notice: RequiredUpdate }) {
     const bodyOverflow = body.style.overflow;
     html.style.overflow = 'hidden';
     body.style.overflow = 'hidden';
-    download.current?.focus({ preventScroll: true });
+    dialog.current?.focus({ preventScroll: true });
     return () => {
       html.style.overflow = htmlOverflow;
       body.style.overflow = bodyOverflow;
@@ -85,23 +86,24 @@ function CriticalUpdateDialog({ notice }: { notice: RequiredUpdate }) {
   return <>
     <div className="legacy-desktop-update-background" aria-hidden="true" inert><HomeLoading /></div>
     <div className="legacy-desktop-update-backdrop">
-    <section className="legacy-desktop-update" role="alertdialog" aria-modal="true"
-      aria-labelledby="critical-update-title" aria-describedby="critical-update-description"
-      onKeyDown={event => {
-        // This is the only interactive control. Keep keyboard focus inside.
-        if (event.key === 'Tab' || event.key === 'Escape') {
-          event.preventDefault();
-          event.stopPropagation();
-          download.current?.focus();
-        }
-      }}>
-      <img className="legacy-desktop-update-logo" src="/pico-logo.svg" alt="" width={64} height={64} />
-      <div className="legacy-desktop-update-copy">
-        <h1 id="critical-update-title">Critical update</h1>
-        <p id="critical-update-description">A required update is available. Download and install the latest version of Pico to continue.</p>
-      </div>
-      <a ref={download} href={notice.href} download><Download size={18} aria-hidden="true" />Download update</a>
-    </section>
+      <section ref={dialog} tabIndex={-1} className="legacy-desktop-update" role="alertdialog" aria-modal="true"
+        aria-labelledby="critical-update-title" aria-describedby="critical-update-description"
+        onKeyDown={event => {
+          if (event.key === 'Tab' || event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            if (event.key === 'Tab') download.current?.focus();
+          }
+        }}>
+        <div className="legacy-desktop-update-heading">
+          <img className="legacy-desktop-update-logo" src="/pico-logo.svg" alt="" width={48} height={48} />
+          <h1 id="critical-update-title">Critical update</h1>
+        </div>
+        <p id="critical-update-description">Install the latest version of Pico to continue using the desktop app.</p>
+        <div className="legacy-desktop-update-actions">
+          <a ref={download} href={notice.href} download><Download size={17} aria-hidden="true" />Download update</a>
+        </div>
+      </section>
     </div>
   </>;
 }
