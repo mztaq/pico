@@ -42,7 +42,7 @@ jobs:
             bundles: nsis
             target_flags: ''
           - name: macOS
-            runner: macos-latest
+            runner: macos-15-intel
             platform: macos
             bundles: dmg
             target_flags: '--target universal-apple-darwin'
