@@ -72,8 +72,14 @@ if ((isHomePage || initialHomeScreen) && checkHomeFluidSupport(isHomePage)) {
 installSoundEffects();
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <SkipToContent />
-    {inApp ? <><Suspense fallback={initialVisualWorkspace ? <WorkspaceLoading workspace={initialVisualWorkspace} /> : initialHomeScreen ? <HomeLoading /> : null}><AppBootReady /></Suspense><PicoTelemetry /><OfflineStatus /><LegacyDesktopUpdate /><WorkspaceContextMenu /></> : <Suspense fallback={isHomePage ? <LoadingScreen /> : null}><LandingPage /></Suspense>}
+    {inApp ? <LegacyDesktopUpdate>
+      <SkipToContent />
+      <Suspense fallback={initialVisualWorkspace ? <WorkspaceLoading workspace={initialVisualWorkspace} /> : initialHomeScreen ? <HomeLoading /> : null}><AppBootReady /></Suspense>
+      <PicoTelemetry /><OfflineStatus /><WorkspaceContextMenu />
+    </LegacyDesktopUpdate> : <>
+      <SkipToContent />
+      <Suspense fallback={isHomePage ? <LoadingScreen /> : null}><LandingPage /></Suspense>
+    </>}
   </React.StrictMode>,
 );
 

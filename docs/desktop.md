@@ -119,14 +119,13 @@ signing key without planning a migration. The build fails rather than publishing
 unsigned artifacts. Unsigned PR/local builds do not run the updater. Do not
 distribute them to users.
 
-The existing website shows a persistent Pico critical update notice (without a skip or dismiss button) in legacy desktop
-webviews only after a valid published update manifest is available. Windows
+The existing website checks legacy desktop webviews before mounting the workspace. A valid published update manifest triggers a centered blocking Critical update dialog with a single Download update action and no dismissal. Windows
 users run the new NSIS installer over their copy; macOS users replace Pico.app
 in Applications; Linux users replace their old AppImage. Close Pico and save
 work first. Keep the same app identifier and data directories. A legacy app
 has no native updater and cannot install or restart itself from the website.
 Once the signed updater-enabled build is installed, future native updates
-are checked at launch and installed after the user presses Restart. There is no Later button. The signed native build checks before showing the workspace, with an eight-second check timeout. Closing the prompt exits Pico rather than bypassing the update or installing silently. If checking or installing fails, the current version remains available. Legacy notices remain persistent without blocking access to saved work, because those builds cannot install an update themselves.
+are checked at launch and installed after the user presses Restart. There is no Later button. The signed native build checks before showing the workspace, with an eight-second check timeout. Closing the prompt exits Pico rather than bypassing the update or installing silently. If checking or installing fails, the current version remains available. Legacy builds do not mount workspaces, keyboard shortcuts, or app overlays once a required update is detected. The requirement is cached locally when storage is available, so going offline after seeing it does not bypass the dialog. When no known update exists and the manifest is unavailable, the check times out after eight seconds and allows offline use. Legacy builds cannot install updates themselves.
 Normal website visitors never see the legacy prompt.
 
 The manifest is served at
