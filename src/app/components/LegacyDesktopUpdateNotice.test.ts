@@ -1,39 +1,124 @@
 // @vitest-environment jsdom
 import { act, createElement } from 'react';
-import { createRoot } from 'react-dom/client';
-import { describe, it, expect, vi } from 'vitest';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { LegacyDesktopUpdate } from './LegacyDesktopUpdate';
 
-describe('critical legacy desktop update notice', () => {
-  it('has only a persistent download action and no skip or dismiss button', async () => {
-    const original = Object.getOwnPropertyDescriptor(window, '__TAURI_INTERNALS__');
+const manifest = {
+  version: '0.2.129',
+  platforms: { 'windows-x86_64': {
+    signature: 'signed', url: 'https://picompiler.pages.dev/downloads/Pico_x64-setup.exe'
+  }}
+};
+const key = 'pico.desktop.required-update.v1';
+const validResponse = () => ({ ok: true, json: async () => manifest });
+
+describe('required legacy desktop update', () => {
+  let root: Root;
+  let host: HTMLDivElement;
+  let original: PropertyDescriptor | undefined;
+  let originalUpdater: PropertyDescriptor | undefined;
+  const render = () => root.render(createElement(LegacyDesktopUpdate, null,
+    createElement('button', { id: 'workspace' }, 'Open workspace')));
+
+  beforeEach(() => {
+    original = Object.getOwnPropertyDescriptor(window, '__TAURI_INTERNALS__');
+    originalUpdater = Object.getOwnPropertyDescriptor(window, '__PICO_NATIVE_UPDATER__');
     Object.defineProperty(window, '__TAURI_INTERNALS__', { configurable: true, value: {} });
-    const agent = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Windows NT 10.0');
+    Reflect.deleteProperty(window, '__PICO_NATIVE_UPDATER__');
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Windows NT 10.0');
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-    vi.stubGlobal('fetch', vi.fn(async () => ({
-      ok: true, json: async () => ({
-        version: '0.2.100', platforms: { 'windows-x86_64': {
-          signature: 'signed', url: 'https://picompiler.pages.dev/downloads/Pico_x64-setup.exe'
-        }}
-      })
-    })));
-    const host = document.createElement('div');
+    localStorage.removeItem(key);
+    host = document.createElement('div');
     document.body.append(host);
-    const root = createRoot(host);
-    try {
-      await act(async () => { root.render(createElement(LegacyDesktopUpdate)); });
-      const notice = host.querySelector('[role="alert"]');
-      expect(notice?.textContent).toContain('Pico critical update');
-      expect(notice?.querySelector('a')?.getAttribute('href')).toBe('/downloads/Pico_x64-setup.exe');
-      expect(notice?.querySelectorAll('button')).toHaveLength(0);
-      expect(notice?.textContent).not.toMatch(/Later|Skip|Dismiss/i);
-    } finally {
-      await act(async () => root.unmount());
-      host.remove();
-      agent.mockRestore();
-      vi.unstubAllGlobals();
-      if (original) Object.defineProperty(window, '__TAURI_INTERNALS__', original);
-      else Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
-    }
+    root = createRoot(host);
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    host.remove();
+    localStorage.removeItem(key);
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    if (original) Object.defineProperty(window, '__TAURI_INTERNALS__', original);
+    else Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
+    if (originalUpdater) Object.defineProperty(window, '__PICO_NATIVE_UPDATER__', originalUpdater);
+    else Reflect.deleteProperty(window, '__PICO_NATIVE_UPDATER__');
+  });
+
+  it('blocks workspace mounting and offers only the required download action', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => validResponse()));
+    await act(async () => render());
+    const dialog = host.querySelector('[role="alertdialog"]');
+    const link = dialog?.querySelector('a');
+    expect(dialog?.getAttribute('aria-modal')).toBe('true');
+    expect(dialog?.querySelector('h1')?.textContent).toBe('Critical update');
+    expect(dialog?.querySelector('#critical-update-description')?.textContent).toBe('A required update is available. Download and install the latest version of Pico to continue.');
+    expect(dialog?.querySelector('.legacy-desktop-update-logo')?.getAttribute('src')).toBe('/pico-logo.svg');
+    expect(dialog?.querySelector('.legacy-desktop-update-release')).toBeNull();
+    expect(dialog?.querySelector('.legacy-desktop-update-note')).toBeNull();
+    expect(dialog?.textContent).not.toContain(manifest.version);
+    const background = host.querySelector('.legacy-desktop-update-background');
+    expect(background?.hasAttribute('inert')).toBe(true);
+    expect(background?.getAttribute('aria-hidden')).toBe('true');
+    expect(dialog?.textContent).not.toMatch(/Discord|Later|Skip|Dismiss/i);
+    expect(link?.textContent).toBe('Download update');
+    expect(link?.getAttribute('href')).toBe('/downloads/Pico_x64-setup.exe');
+    expect(dialog?.querySelectorAll('a,button')).toHaveLength(1);
+    expect(host.querySelector('#workspace')).toBeNull();
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(document.activeElement).toBe(link);
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    link?.dispatchEvent(escape);
+    link?.dispatchEvent(tab);
+    expect(escape.defaultPrevented).toBe(true);
+    expect(tab.defaultPrevented).toBe(true);
+    expect(host.querySelector('[role="alertdialog"]')).not.toBeNull();
+    expect(localStorage.getItem(key)).not.toBeNull();
+  });
+
+  it('does not mount workspaces while checking the manifest', async () => {
+    let resolve!: (value: ReturnType<typeof validResponse>) => void;
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<ReturnType<typeof validResponse>>(done => { resolve = done; })));
+    await act(async () => render());
+    expect(host.querySelector('#workspace')).toBeNull();
+    expect(host.querySelector('[role="alertdialog"]')).toBeNull();
+    await act(async () => resolve(validResponse()));
+    expect(host.querySelector('[role="alertdialog"]')).not.toBeNull();
+    expect(host.querySelector('#workspace')).toBeNull();
+  });
+
+  it('keeps a previously detected required update blocked when offline', async () => {
+    localStorage.setItem(key, JSON.stringify(manifest));
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
+    await act(async () => render());
+    expect(host.querySelector('[role="alertdialog"]')).not.toBeNull();
+    expect(host.querySelector('#workspace')).toBeNull();
+  });
+
+  it('allows offline use when no update was ever detected', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
+    await act(async () => render());
+    expect(host.querySelector('#workspace')).not.toBeNull();
+    expect(host.querySelector('[role="alertdialog"]')).toBeNull();
+  });
+
+  it('does not gate updater-enabled native builds or browser users', async () => {
+    localStorage.setItem(key, JSON.stringify(manifest));
+    Object.defineProperty(window, '__PICO_NATIVE_UPDATER__', { configurable: true, value: true });
+    const fetcher = vi.fn(async () => validResponse());
+    vi.stubGlobal('fetch', fetcher);
+    await act(async () => render());
+    expect(host.querySelector('#workspace')).not.toBeNull();
+    expect(host.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(fetcher).not.toHaveBeenCalled();
+    await act(async () => root.unmount());
+    root = createRoot(host);
+    Reflect.deleteProperty(window, '__PICO_NATIVE_UPDATER__');
+    Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
+    await act(async () => render());
+    expect(host.querySelector('#workspace')).not.toBeNull();
+    expect(fetcher).not.toHaveBeenCalled();
   });
 });
