@@ -6,6 +6,7 @@ const App = lazy(() => import('./app/App'));
 const LandingPage = lazy(() => import('./landing/LandingPage'));
 import { PicoTelemetry } from './telemetry/PicoTelemetry';
 import { OfflineStatus } from './app/components/OfflineStatus';
+import { LegacyDesktopUpdate } from './app/components/LegacyDesktopUpdate';
 import { WorkspaceContextMenu } from './app/components/WorkspaceContextMenu';
 import { checkHomeFluidSupport } from './app/components/home-fluid-context.js';
 import { installSoundEffects } from './app/sound';
@@ -72,7 +73,7 @@ installSoundEffects();
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <SkipToContent />
-    {inApp ? <><Suspense fallback={initialVisualWorkspace ? <WorkspaceLoading workspace={initialVisualWorkspace} /> : initialHomeScreen ? <HomeLoading /> : null}><AppBootReady /></Suspense><PicoTelemetry /><OfflineStatus /><WorkspaceContextMenu /></> : <Suspense fallback={isHomePage ? <LoadingScreen /> : null}><LandingPage /></Suspense>}
+    {inApp ? <><Suspense fallback={initialVisualWorkspace ? <WorkspaceLoading workspace={initialVisualWorkspace} /> : initialHomeScreen ? <HomeLoading /> : null}><AppBootReady /></Suspense><PicoTelemetry /><OfflineStatus /><LegacyDesktopUpdate /><WorkspaceContextMenu /></> : <Suspense fallback={isHomePage ? <LoadingScreen /> : null}><LandingPage /></Suspense>}
   </React.StrictMode>,
 );
 
