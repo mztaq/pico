@@ -18,7 +18,7 @@ contain a second copy of the compilers.
   workspace. Regular browsers still receive the landing page. This avoids a
   forced reinstall on launch URL migration.
 - **Desktop wrapper changes:** On a push to `main` changing native code or the desktop build workflow, Actions builds and tests Windows, macOS and Linux. After signing keys are configured, successful native builds automatically update the existing release with the three installers, universal macOS update archive and signed manifest. A manual run on main with `publish_existing_release` enabled also publishes a new version. Pull requests only build and test.
-- **Updates:** The native updater checks at launch and offers Update and restart or Later. Website-only changes still use the existing live website without an installer update.
+- **Updates:** The native updater checks at launch and shows a Pico critical update prompt with a single Restart button. Website-only changes still use the existing live website without an installer update.
 
 ## Releases and source archives
 
@@ -119,14 +119,14 @@ signing key without planning a migration. The build fails rather than publishing
 unsigned artifacts. Unsigned PR/local builds do not run the updater. Do not
 distribute them to users.
 
-The existing website shows a nonblocking update notice in legacy desktop
+The existing website shows a persistent Pico critical update notice (without a skip or dismiss button) in legacy desktop
 webviews only after a valid published update manifest is available. Windows
 users run the new NSIS installer over their copy; macOS users replace Pico.app
 in Applications; Linux users replace their old AppImage. Close Pico and save
 work first. Keep the same app identifier and data directories. A legacy app
 has no native updater and cannot install or restart itself from the website.
 Once the signed updater-enabled build is installed, future native updates
-are checked at launch and installed only after explicit user confirmation.
+are checked at launch and installed after the user presses Restart. There is no Later button. Closing the native dialog does not silently install an update; the next launch checks again. If checking or installing fails, the current version remains available.
 Normal website visitors never see the legacy prompt.
 
 The manifest is served at

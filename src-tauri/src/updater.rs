@@ -15,14 +15,16 @@ pub fn start(app: AppHandle) {
         let Ok(updater) = app.updater() else { return; };
         let Ok(Some(update)) = updater.check().await else { return; };
         let message = format!(
-            "Pico {} is available. Save any open work before updating. Pico will download the update, install it and restart.",
+            "Pico {} is required. Restart to download and install the latest desktop version.",
             update.version
         );
         let accepted = app.dialog()
             .message(message)
-            .title("Pico update available")
-            .buttons(MessageDialogButtons::OkCancelCustom("Update and restart".into(), "Later".into()))
+            .title("Pico critical update")
+            .buttons(MessageDialogButtons::OkCustom("Restart".into()))
             .blocking_show();
+        // Closing the required prompt does not silently install an update.
+        // It will be offered again on the next launch.
         if !accepted { return; }
         // Tauri verifies the signed payload with the embedded public key
         // before installation. On Windows the installer handles the exit.

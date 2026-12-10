@@ -2,5 +2,5 @@
 .legacy-desktop-update strong{font-size:15px}
 .legacy-desktop-update p{margin:0;font-size:13px;line-height:1.5;color:var(--ds-muted,#bbb)}
 .legacy-desktop-update div{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
-.legacy-desktop-update button,.legacy-desktop-update a{font:inherit;font-size:13px;padding:8px 12px;border-radius:7px;border:1px solid var(--ds-line-strong,#666);color:inherit;text-decoration:none;background:transparent;cursor:pointer}
+.legacy-desktop-update a{font:inherit;font-size:13px;padding:8px 12px;border-radius:7px;border:1px solid var(--ds-line-strong,#666);color:inherit;text-decoration:none;background:transparent;cursor:pointer}
 .legacy-desktop-update a{background:var(--ds-accent-soft,#393146)}

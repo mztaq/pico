@@ -26,20 +26,15 @@ export function LegacyDesktopUpdate() {
         const manifest = await response.json() as UpdateManifest;
         const href = legacyInstaller(window, navigator.userAgent, manifest);
         if (abort.signal.aborted || !href || typeof manifest.version !== 'string') return;
-        try { if (sessionStorage.getItem('pico.desktop.update.dismissed') === manifest.version) return; } catch { /* storage optional */ }
         setNotice({ href, version: manifest.version });
       } catch { /* offline or the first updater release is not yet published */ }
     })();
     return () => abort.abort();
   }, []);
   if (!notice) return null;
-  const dismiss = () => {
-    try { sessionStorage.setItem('pico.desktop.update.dismissed', notice.version); } catch { /* storage optional */ }
-    setNotice(null);
-  };
-  return <aside className="legacy-desktop-update" role="status" aria-label="Pico desktop update">
-    <strong>Pico update available</strong>
-    <p>Install the latest version over your existing copy to get Discord activity and automatic updates. Save your work and close Pico before installing.</p>
-    <div><button type="button" onClick={dismiss}>Later</button><a href={notice.href} download onClick={dismiss}>Download update</a></div>
+  return <aside className="legacy-desktop-update" role="alert" aria-label="Pico critical update">
+    <strong>Pico critical update</strong>
+    <p>Download and install the latest version over your existing copy to enable Discord activity and automatic updates. Save your work and close Pico before installing.</p>
+    <div><a href={notice.href} download>Download update</a></div>
   </aside>;
 }
