@@ -61,13 +61,6 @@ fn unix_seconds() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs() as i64
 }
 
-fn platform() -> &'static str {
-    if cfg!(target_os = "windows") { "Using Pico on Windows" }
-    else if cfg!(target_os = "macos") { "Using Pico on macOS" }
-    else if cfg!(target_os = "linux") { "Using Pico on Linux" }
-    else { "Using Pico Desktop" }
-}
-
 fn clear(client: &mut Option<DiscordIpcClient>) {
     if let Some(mut connected) = client.take() {
         let _ = connected.clear_activity();
@@ -109,7 +102,6 @@ fn worker(rx: Receiver<Event>) {
                 if sent != Some(label) || refreshed.elapsed() >= REFRESH {
                     let presence = activity::Activity::new()
                         .details(label)
-                        .state(platform())
                         .timestamps(activity::Timestamps::new().start(started))
                         .assets(activity::Assets::new().large_image(ASSET).large_text("Pico"))
                         .buttons(vec![activity::Button::new("Open Pico", WEBSITE)]);
