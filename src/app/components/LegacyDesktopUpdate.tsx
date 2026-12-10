@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Download } from 'lucide-react';
+import { HomeLoading } from './WorkspaceLoading';
 import { isPicoDesktopWebview } from '../entry-route';
 import './legacy-desktop-update.css';
 
@@ -52,7 +53,9 @@ function CriticalUpdateDialog({ notice }: { notice: RequiredUpdate }) {
     };
   }, []);
 
-  return <div className="legacy-desktop-update-backdrop">
+  return <>
+    <div className="legacy-desktop-update-background" aria-hidden="true" inert><HomeLoading /></div>
+    <div className="legacy-desktop-update-backdrop">
     <section className="legacy-desktop-update" role="alertdialog" aria-modal="true"
       aria-labelledby="critical-update-title" aria-describedby="critical-update-description"
       onKeyDown={event => {
@@ -68,14 +71,10 @@ function CriticalUpdateDialog({ notice }: { notice: RequiredUpdate }) {
         <h1 id="critical-update-title">Critical update</h1>
         <p id="critical-update-description">A required update is available. Download and install the latest version of Pico to continue.</p>
       </div>
-      <div className="legacy-desktop-update-release">
-        <span>Latest version</span>
-        <strong>{notice.version}</strong>
-      </div>
       <a ref={download} href={notice.href} download><Download size={18} aria-hidden="true" />Download update</a>
-      <p className="legacy-desktop-update-note">Close Pico before installing, then reopen it.</p>
     </section>
-  </div>;
+    </div>
+  </>;
 }
 
 /** Never mount the app, shortcuts, or other overlays when a required update

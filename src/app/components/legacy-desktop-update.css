@@ -1,3 +1,16 @@
+.legacy-desktop-update-background {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.legacy-desktop-update-background *,
+.legacy-desktop-update-background *::before,
+.legacy-desktop-update-background *::after {
+  animation: none !important;
+  transition: none !important;
+}
 .legacy-desktop-update-backdrop {
   position: fixed;
   inset: 0;
@@ -8,8 +21,8 @@
   padding: 24px;
   overflow: auto;
   overscroll-behavior: contain;
-  background: color-mix(in srgb, var(--ds-bg, #1e1e2e) 65%, #000);
-  backdrop-filter: blur(12px);
+  background: rgba(0, 0, 0, .64);
+  backdrop-filter: blur(9px);
 }
 .legacy-desktop-update {
   box-sizing: border-box;
@@ -49,20 +62,6 @@
   line-height: 1.65;
   color: var(--ds-muted, #a6adc8);
 }
-.legacy-desktop-update-release {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 15px 18px;
-  border: 1px solid var(--ds-line, #34344a);
-  border-radius: 12px;
-  background: var(--ds-panel, #252536);
-  font-size: 14px;
-  text-align: left;
-}
-.legacy-desktop-update-release span { color: var(--ds-muted, #a6adc8); }
-.legacy-desktop-update-release strong { font-weight: 600; font-variant-numeric: tabular-nums; }
 .legacy-desktop-update a {
   display: flex;
   justify-content: center;
@@ -83,9 +82,4 @@
 .legacy-desktop-update a:focus-visible {
   outline: 2px solid var(--ds-focus, #cba6f7);
   outline-offset: 4px;
-}
-.legacy-desktop-update p.legacy-desktop-update-note {
-  margin-top: -12px;
-  font-size: 12px;
-  line-height: 1.5;
 }

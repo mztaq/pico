@@ -55,8 +55,12 @@ describe('required legacy desktop update', () => {
     expect(dialog?.querySelector('h1')?.textContent).toBe('Critical update');
     expect(dialog?.querySelector('#critical-update-description')?.textContent).toBe('A required update is available. Download and install the latest version of Pico to continue.');
     expect(dialog?.querySelector('.legacy-desktop-update-logo')?.getAttribute('src')).toBe('/pico-logo.svg');
-    expect(dialog?.querySelector('.legacy-desktop-update-release strong')?.textContent).toBe(manifest.version);
-    expect(dialog?.querySelector('.legacy-desktop-update-note')?.textContent).toBe('Close Pico before installing, then reopen it.');
+    expect(dialog?.querySelector('.legacy-desktop-update-release')).toBeNull();
+    expect(dialog?.querySelector('.legacy-desktop-update-note')).toBeNull();
+    expect(dialog?.textContent).not.toContain(manifest.version);
+    const background = host.querySelector('.legacy-desktop-update-background');
+    expect(background?.hasAttribute('inert')).toBe(true);
+    expect(background?.getAttribute('aria-hidden')).toBe('true');
     expect(dialog?.textContent).not.toMatch(/Discord|Later|Skip|Dismiss/i);
     expect(link?.textContent).toBe('Download update');
     expect(link?.getAttribute('href')).toBe('/downloads/Pico_x64-setup.exe');
