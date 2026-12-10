@@ -39,7 +39,7 @@ jobs:
             bundles: nsis
             target_flags: ''
           - name: macOS
-            runner: macos-latest
+            runner: macos-15-intel
             platform: macos
             bundles: dmg
             target_flags: '--target universal-apple-darwin'
@@ -70,6 +70,8 @@ jobs:
         run: npm install --global @tauri-apps/cli@^2
       - name: Generate desktop icons
         run: tauri icon public/pico-logo.svg --output src-tauri/icons
+      - name: Test native Discord workspace mapping
+        run: cargo test --manifest-path src-tauri/Cargo.toml
       - name: Build one desktop installer
         run: tauri build --bundles ${{ matrix.bundles }} ${{ matrix.target_flags }}
         env:

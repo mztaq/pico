@@ -92,3 +92,20 @@ The `src-tauri/icons` directory is generated from Pico's SVG and ignored by
 Git. The website's own offline connection overlay remains in charge of
 connectivity once the page loads. On a fresh launch without a connection,
 the system webview may initially show its network error page.
+
+## Discord Rich Presence
+
+New native builds use local Discord IPC on Windows, macOS and Linux. They
+display the current public workspace label, Pico logo, platform and elapsed
+session time, with an Open Pico button. Discord must be running locally and
+activity sharing must be enabled in Discord's Activity Privacy settings.
+No Discord login, token, API proxy, or paid service is required. The native
+app retries if Discord starts later; closing Pico disconnects the activity.
+On unsupported pages the activity is cleared. No code, project names,
+console input, or arbitrary URLs are sent to Discord.
+
+This is a native wrapper change: users of older installers must reinstall
+after the existing release is rebuilt and published. Website-only changes
+cannot add local IPC support to older wrappers.
+
+Rich Presence is exclusive to the desktop application.
