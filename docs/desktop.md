@@ -18,7 +18,7 @@ contain a second copy of the compilers.
   workspace. Regular browsers still receive the landing page. This avoids a
   forced reinstall on launch URL migration.
 - **Desktop wrapper changes:** On a push to `main` changing native code or the desktop build workflow, Actions builds and tests Windows, macOS and Linux. After signing keys are configured, successful native builds automatically update the existing release with the three installers, universal macOS update archive and signed manifest. A manual run on main with `publish_existing_release` enabled also publishes a new version. Pull requests only build and test. macOS PR checks also generate a disposable signing key and test both the DMG and the signed app archive. Production signing keys are never used in PRs.
-- **Updates:** The native updater checks at launch and opens a bundled Pico-styled critical update window with a single Restart button and download progress. The dialog is served from a local custom protocol restricted to the update webview; the remote website has no installer permissions. It reads the saved theme identifier from the hidden workspace if available, otherwise follows system light/dark appearance. The OS message box is a fallback only if the local window fails to load. Website-only changes still use the existing live website without an installer update.
+- **Updates:** The native updater checks at launch and opens a bundled Pico-styled Update Pico window with a single Restart button and download progress. The dialog is served from a local custom protocol restricted to the update webview; the remote website has no installer permissions. It reads the saved theme identifier from the hidden workspace if available, otherwise follows system light/dark appearance. The OS message box is a fallback only if the local window fails to load. Website-only changes still use the existing live website without an installer update.
 
 ## Releases and source archives
 
@@ -119,7 +119,7 @@ signing key without planning a migration. The build fails rather than publishing
 unsigned artifacts. Unsigned PR/local builds do not run the updater. Do not
 distribute them to users.
 
-The existing website checks legacy desktop webviews before mounting the workspace. A valid published update manifest triggers a centered blocking Critical update dialog with a single Download update action and no dismissal. Windows
+The existing website checks legacy desktop webviews before mounting the workspace. A valid published update manifest triggers a centered blocking Update Pico dialog with a single Download update action and no dismissal. Windows
 users run the new NSIS installer over their copy; macOS users replace Pico.app
 in Applications; Linux users replace their old AppImage. Close Pico and save
 work first. Keep the same app identifier and data directories. A legacy app

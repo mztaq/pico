@@ -92,7 +92,7 @@ async fn prompt(app: &AppHandle, preference: ThemePreference) -> Option<(Webview
     let title_installing = installing.clone();
     let url = Url::parse("pico-update://localhost/").ok()?;
     let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::CustomProtocol(url))
-        .title("Pico")
+        .title("Update Pico")
         .inner_size(570., 340.)
         .center()
         .resizable(false)
@@ -144,8 +144,8 @@ pub fn start(app: AppHandle, preference: ThemePreference) {
             }
         } else {
             // Last-resort fallback if the local webview cannot load.
-            if !app.dialog().message("Install the latest version of Pico to continue using the desktop app.")
-                .title("Pico critical update")
+            if !app.dialog().message("Restart Pico to download and install the latest version.")
+                .title("Update Pico")
                 .buttons(MessageDialogButtons::OkCustom("Restart".into())).blocking_show() {
                 app.exit(0); return;
             }
@@ -177,7 +177,7 @@ pub fn start(app: AppHandle, preference: ThemePreference) {
             Err(_) => {
                 if let Some(window) = dialog { let _ = window.destroy(); }
                 app.dialog().message("The update could not be installed. Your current version is still available. Try again the next time you open Pico.")
-                    .title("Pico update").blocking_show();
+                    .title("Update Pico").blocking_show();
                 show_workspace(&app);
             }
         }
@@ -206,7 +206,7 @@ mod tests {
     #[test]
     fn dialog_is_local_and_contains_restart_and_progress() {
         let html = dialog_html();
-        assert!(html.contains("Critical update"));
+        assert!(html.contains("Update Pico"));
         assert!(html.contains("pico-update:restart"));
         assert!(html.contains("event.isTrusted"));
         assert!(html.contains("<progress"));
