@@ -32,3 +32,7 @@ The function reconstructs 77+ MiB AppImage responses. Cloudflare Pages Functions
 This method does not upload executable binaries into Git history. Github release binaries are temporarily downloaded on a Github runner only.
 
 Windows installer icons are generated during native builds by `.github/workflows/desktop.yml` using `tauri icon public/pico-logo.svg --output src-tauri/icons`. The `src-tauri/tauri.conf.json` bundle icon list includes `icons/icon.ico`; rebuilding the NSIS installer embeds the Pico icon into the new executable. Existing published installers are unchanged until rebuilt and reuploaded.
+
+## Signed desktop updates
+
+After updater signing is configured (see `docs/desktop.md`), the existing release also contains `Pico_universal.app.tar.gz` and `Pico_latest.json`. The staging script verifies all four binary SHA-256 values against the release manifest, splits them, and exposes the manifest at `/download-assets/latest.json`. Versioned updater downloads use `?v=0.2.N`; a mismatch returns 409. The signed updater checks package signatures before installing. No public GitHub repository or paid storage service is required.
