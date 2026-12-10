@@ -56,7 +56,7 @@ describe('required legacy desktop update', () => {
     const link = dialog?.querySelector('a');
     expect(dialog?.getAttribute('aria-modal')).toBe('true');
     expect(dialog?.querySelector('h1')?.textContent).toBe('Critical update');
-    expect(dialog?.querySelector('#critical-update-description')?.textContent).toBe('A required update is available. Download and install the latest version of Pico to continue.');
+    expect(dialog?.querySelector('#critical-update-description')?.textContent).toBe('Install the latest version of Pico to continue using the desktop app.');
     expect(dialog?.querySelector('.legacy-desktop-update-logo')?.getAttribute('src')).toBe('/pico-logo.svg');
     expect(dialog?.querySelector('.legacy-desktop-update-release')).toBeNull();
     expect(dialog?.querySelector('.legacy-desktop-update-note')).toBeNull();
@@ -70,11 +70,13 @@ describe('required legacy desktop update', () => {
     expect(dialog?.querySelectorAll('a,button')).toHaveLength(1);
     expect(host.querySelector('#workspace')).toBeNull();
     expect(document.body.style.overflow).toBe('hidden');
-    expect(document.activeElement).toBe(link);
+    expect(document.activeElement).toBe(dialog);
     const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
     const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
-    link?.dispatchEvent(escape);
-    link?.dispatchEvent(tab);
+    dialog?.dispatchEvent(escape);
+    expect(document.activeElement).toBe(dialog);
+    dialog?.dispatchEvent(tab);
+    expect(document.activeElement).toBe(link);
     expect(escape.defaultPrevented).toBe(true);
     expect(tab.defaultPrevented).toBe(true);
     expect(host.querySelector('[role="alertdialog"]')).not.toBeNull();
