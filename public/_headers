@@ -22,3 +22,11 @@
 
 /api/*
   Cache-Control: no-store
+
+/download-assets/latest.json
+  Cache-Control: no-store
+  Content-Type: application/json; charset=utf-8
+
+/download-assets/manifest.json
+  Cache-Control: no-store
+  Content-Type: application/json; charset=utf-8
