@@ -8,42 +8,71 @@
   padding: 24px;
   overflow: auto;
   overscroll-behavior: contain;
-  background: rgba(8, 8, 14, .72);
+  background: color-mix(in srgb, var(--ds-bg, #1e1e2e) 65%, #000);
   backdrop-filter: blur(12px);
 }
 .legacy-desktop-update {
   box-sizing: border-box;
   width: min(100%, 560px);
-  padding: clamp(28px, 5vw, 48px);
+  padding: clamp(24px, 5vw, 44px);
   display: grid;
-  gap: 14px;
+  gap: 24px;
   border: 1px solid var(--ds-line-strong, #45455c);
-  border-radius: 16px;
+  border-radius: 20px;
   background: var(--ds-panel-raised, #2b2b3d);
   color: var(--ds-text, #cdd6f4);
   font-family: var(--ds-font-ui);
   text-align: center;
   box-shadow: var(--ds-shadow-dialog);
 }
+.legacy-desktop-update-logo {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+.legacy-desktop-update-copy {
+  display: grid;
+  gap: 12px;
+}
 .legacy-desktop-update h1 {
   margin: 0;
-  font-size: clamp(25px, 4vw, 34px);
+  font-size: clamp(26px, 4vw, 34px);
   font-weight: 700;
   line-height: 1.2;
+  letter-spacing: -.025em;
 }
 .legacy-desktop-update p {
   margin: 0;
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.65;
   color: var(--ds-muted, #a6adc8);
 }
+.legacy-desktop-update-release {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 18px;
+  border: 1px solid var(--ds-line, #34344a);
+  border-radius: 12px;
+  background: var(--ds-panel, #252536);
+  font-size: 14px;
+  text-align: left;
+}
+.legacy-desktop-update-release span { color: var(--ds-muted, #a6adc8); }
+.legacy-desktop-update-release strong { font-weight: 600; font-variant-numeric: tabular-nums; }
 .legacy-desktop-update a {
-  display: block;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
   box-sizing: border-box;
-  margin: 12px 0 0;
+  min-height: 48px;
   padding: 14px 20px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--ds-accent-fill, #cba6f7);
   color: var(--ds-on-accent, #11111b);
   font: 600 15px/1.4 var(--ds-font-ui);
@@ -54,4 +83,9 @@
 .legacy-desktop-update a:focus-visible {
   outline: 2px solid var(--ds-focus, #cba6f7);
   outline-offset: 4px;
+}
+.legacy-desktop-update p.legacy-desktop-update-note {
+  margin-top: -12px;
+  font-size: 12px;
+  line-height: 1.5;
 }

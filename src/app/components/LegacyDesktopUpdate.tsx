@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Download } from 'lucide-react';
 import { isPicoDesktopWebview } from '../entry-route';
 import './legacy-desktop-update.css';
 
@@ -62,9 +63,17 @@ function CriticalUpdateDialog({ notice }: { notice: RequiredUpdate }) {
           download.current?.focus();
         }
       }}>
-      <h1 id="critical-update-title">Critical update</h1>
-      <p id="critical-update-description">Update Pico to continue.</p>
-      <a ref={download} href={notice.href} download>Download update</a>
+      <img className="legacy-desktop-update-logo" src="/pico-logo.svg" alt="" width={64} height={64} />
+      <div className="legacy-desktop-update-copy">
+        <h1 id="critical-update-title">Critical update</h1>
+        <p id="critical-update-description">A required update is available. Download and install the latest version of Pico to continue.</p>
+      </div>
+      <div className="legacy-desktop-update-release">
+        <span>Latest version</span>
+        <strong>{notice.version}</strong>
+      </div>
+      <a ref={download} href={notice.href} download><Download size={18} aria-hidden="true" />Download update</a>
+      <p className="legacy-desktop-update-note">Close Pico before installing, then reopen it.</p>
     </section>
   </div>;
 }
