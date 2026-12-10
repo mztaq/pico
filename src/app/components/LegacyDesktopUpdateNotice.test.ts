@@ -28,6 +28,7 @@ describe('required legacy desktop update', () => {
     Object.defineProperty(window, '__TAURI_INTERNALS__', { configurable: true, value: {} });
     Reflect.deleteProperty(window, '__PICO_NATIVE_UPDATER__');
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Windows NT 10.0');
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
     localStorage.removeItem(key);
     localStorage.removeItem('pico.settings.v6');
@@ -81,7 +82,7 @@ describe('required legacy desktop update', () => {
     expect(escape.defaultPrevented).toBe(true);
     expect(tab.defaultPrevented).toBe(true);
     expect(host.querySelector('[role="alertdialog"]')).not.toBeNull();
-    expect(localStorage.getItem(key)).not.toBeNull();
+    expect(localStorage.getItem(key)).toBeNull();
   });
 
   it('uses a normal attachment link and reveals a browser fallback after clicking', async () => {
@@ -141,19 +142,55 @@ describe('required legacy desktop update', () => {
     expect(host.querySelector('#workspace')).toBeNull();
   });
 
-  it('keeps a previously detected required update blocked when offline', async () => {
+  it('launches offline even if a previous version cached a required update and checks only on reopening', async () => {
     localStorage.setItem(key, JSON.stringify(manifest));
-    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const fetcher = vi.fn(async () => validResponse());
+    vi.stubGlobal('fetch', fetcher);
     await act(async () => render());
+    expect(host.querySelector('#workspace')).not.toBeNull();
+    expect(host.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(fetcher).not.toHaveBeenCalled();
+
+    online.mockReturnValue(true);
+    await act(async () => { window.dispatchEvent(new Event('online')); });
+    expect(host.querySelector('#workspace')).not.toBeNull();
+    expect(host.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(fetcher).not.toHaveBeenCalled();
+
+    await act(async () => root.unmount());
+    root = createRoot(host);
+    await act(async () => render());
+    expect(fetcher).toHaveBeenCalledTimes(1);
     expect(host.querySelector('[role="alertdialog"]')).not.toBeNull();
     expect(host.querySelector('#workspace')).toBeNull();
   });
 
-  it('allows offline use when no update was ever detected', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
+  it('allows cached workspace access when the network request fails despite an online indicator', async () => {
+    localStorage.setItem(key, JSON.stringify(manifest));
+    const fetcher = vi.fn(async () => { throw new Error('offline'); });
+    vi.stubGlobal('fetch', fetcher);
     await act(async () => render());
     expect(host.querySelector('#workspace')).not.toBeNull();
+    await act(async () => { window.dispatchEvent(new Event('online')); });
     expect(host.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not show a late update after connectivity is lost during the launch check', async () => {
+    let resolve!: (value: ReturnType<typeof validResponse>) => void;
+    const online = vi.spyOn(navigator, 'onLine', 'get');
+    const fetcher = vi.fn(() => new Promise<ReturnType<typeof validResponse>>(done => { resolve = done; }));
+    vi.stubGlobal('fetch', fetcher);
+    await act(async () => render());
+    online.mockReturnValue(false);
+    await act(async () => { window.dispatchEvent(new Event('offline')); });
+    expect(host.querySelector('#workspace')).not.toBeNull();
+    online.mockReturnValue(true);
+    await act(async () => { window.dispatchEvent(new Event('online')); resolve(validResponse()); });
+    expect(host.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(host.querySelector('#workspace')).not.toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
   it('does not gate updater-enabled native builds or browser users', async () => {
