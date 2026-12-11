@@ -9,7 +9,8 @@ import './legacy-desktop-update.css';
 const CHECK_TIMEOUT_MS = 8000;
 
 function isLegacyDesktop(host: object): boolean {
-  return isPicoDesktopWebview(host) && (host as { __PICO_NATIVE_UPDATER__?: unknown }).__PICO_NATIVE_UPDATER__ !== true;
+  const desktop = host as { __PICO_NATIVE_UPDATER__?: unknown; __PICO_STORE_BUILD__?: unknown };
+  return isPicoDesktopWebview(host) && desktop.__PICO_NATIVE_UPDATER__ !== true && desktop.__PICO_STORE_BUILD__ !== true;
 }
 
 type UpdateManifest = { version?: unknown; platforms?: Record<string, { signature?: unknown; url?: unknown }> };

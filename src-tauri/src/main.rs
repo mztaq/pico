@@ -35,7 +35,10 @@ fn main() {
             let title_tx = setup_tx.clone();
             let title_preference = preference.clone();
             let mut window = WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?;
-            if updater::enabled() {
+            if cfg!(feature = "microsoft-store") {
+                // Microsoft Store owns updates. Bypass the legacy website gate.
+                window = window.initialization_script("Object.defineProperty(window, '__PICO_STORE_BUILD__', { value: true }); Object.defineProperty(window, '__PICO_NATIVE_UPDATER__', { value: true });");
+            } else if updater::enabled() {
                 window = window.visible(false).initialization_script("Object.defineProperty(window, '__PICO_NATIVE_UPDATER__', { value: true });");
             }
             window
