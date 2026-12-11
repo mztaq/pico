@@ -12,7 +12,7 @@ const THEME_PREFIX: &str = "pico-native-theme:";
 pub type ThemePreference = Arc<Mutex<Option<String>>>;
 
 pub fn enabled() -> bool {
-    option_env!("PICO_UPDATER_PUBLIC_KEY").is_some_and(|key| !key.trim().is_empty())
+    !cfg!(feature = "microsoft-store") && option_env!("PICO_UPDATER_PUBLIC_KEY").is_some_and(|key| !key.trim().is_empty())
 }
 
 pub fn dialog_html() -> String {

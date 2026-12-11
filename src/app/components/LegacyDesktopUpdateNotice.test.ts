@@ -193,6 +193,18 @@ describe('required legacy desktop update', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
+  it('does not gate Microsoft Store builds', async () => {
+    Object.defineProperty(window, '__PICO_STORE_BUILD__', { configurable: true, value: true });
+    try {
+      const fetcher = vi.fn(async () => validResponse());
+      vi.stubGlobal('fetch', fetcher);
+      await act(async () => render());
+      expect(host.querySelector('#workspace')).not.toBeNull();
+      expect(host.querySelector('[role="alertdialog"]')).toBeNull();
+      expect(fetcher).not.toHaveBeenCalled();
+    } finally { Reflect.deleteProperty(window, '__PICO_STORE_BUILD__'); }
+  });
+
   it('does not gate updater-enabled native builds or browser users', async () => {
     localStorage.setItem(key, JSON.stringify(manifest));
     Object.defineProperty(window, '__PICO_NATIVE_UPDATER__', { configurable: true, value: true });

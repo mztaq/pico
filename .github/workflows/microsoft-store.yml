@@ -1,0 +1,61 @@
+name: Microsoft Store MSIX
+on:
+  workflow_dispatch:
+    inputs:
+      identity_name:
+        description: 'Exact Package/Identity/Name from Partner Center'
+        required: true
+        type: string
+      publisher:
+        description: 'Exact Package/Identity/Publisher (CN=...)'
+        required: true
+        type: string
+      publisher_display_name:
+        description: 'Exact PublisherDisplayName from Partner Center'
+        required: true
+        type: string
+      version:
+        description: 'Increasing Store version, e.g. 1.0.0.0'
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - 'src-tauri/**'
+      - 'scripts/package-store-msix.ps1'
+      - '.github/workflows/microsoft-store.yml'
+      - 'public/pico-logo.svg'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    env:
+      PICO_UPDATER_PUBLIC_KEY: ''
+      STORE_IDENTITY: ${{ inputs.identity_name || 'Pico.CIPackage' }}
+      STORE_PUBLISHER: ${{ inputs.publisher || 'CN=Pico CI Test' }}
+      STORE_DISPLAY: ${{ inputs.publisher_display_name || 'Pico CI Test' }}
+      STORE_VERSION: ${{ inputs.version || '1.0.0.0' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: microsoft-store
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm install --global @tauri-apps/cli@^2
+      - run: tauri icon public/pico-logo.svg --output src-tauri/icons
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --features microsoft-store
+      - name: Compile Store-only executable
+        run: tauri build --no-bundle --features microsoft-store
+      - name: Package and verify MSIX
+        shell: pwsh
+        run: ./scripts/package-store-msix.ps1 -IdentityName $env:STORE_IDENTITY -Publisher $env:STORE_PUBLISHER -PublisherDisplayName $env:STORE_DISPLAY -Version $env:STORE_VERSION
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ github.event_name == 'workflow_dispatch' && 'pico-store-submission' || 'pico-store-ci-test-only' }}
+          path: store-output/*.msix
+          if-no-files-found: error
+          retention-days: 14
