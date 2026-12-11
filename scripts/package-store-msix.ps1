@@ -28,11 +28,11 @@ try {
  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
  IgnorableNamespaces="uap rescap">
   <Identity Name="$identity" Publisher="$publisherXml" Version="$Version" ProcessorArchitecture="x64" />
-  <Properties><DisplayName>Pico</DisplayName><PublisherDisplayName>$display</PublisherDisplayName><Logo>Assets\StoreLogo.png</Logo></Properties>
+  <Properties><DisplayName>Pico IDE</DisplayName><PublisherDisplayName>$display</PublisherDisplayName><Logo>Assets\StoreLogo.png</Logo></Properties>
   <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" /></Dependencies>
   <Resources><Resource Language="en-us" /></Resources>
   <Applications><Application Id="Pico" Executable="Pico.exe" EntryPoint="Windows.FullTrustApplication">
-    <uap:VisualElements DisplayName="Pico" Description="Programming and computer science learning" BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
+    <uap:VisualElements DisplayName="Pico IDE" Description="Programming and computer science learning" BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
   </Application></Applications>
   <Capabilities><rescap:Capability Name="runFullTrust" /></Capabilities>
 </Package>
@@ -53,6 +53,14 @@ try {
     foreach ($required in @('AppxManifest.xml','AppxBlockMap.xml','Pico.exe','Assets/StoreLogo.png','Assets/Square44x44Logo.png','Assets/Square150x150Logo.png')) {
       if (!($archive.Entries | Where-Object { $_.FullName.Replace('\','/') -eq $required })) { throw "Missing package entry: $required" }
     }
+    $entry = $archive.GetEntry('AppxManifest.xml')
+    if (!$entry) { throw 'Manifest missing.' }
+    $reader = [System.IO.StreamReader]::new($entry.Open())
+    try { [xml]$packedManifest = $reader.ReadToEnd() } finally { $reader.Dispose() }
+    $ns = [System.Xml.XmlNamespaceManager]::new($packedManifest.NameTable)
+    $ns.AddNamespace('m', 'http://schemas.microsoft.com/appx/manifest/foundation/windows10')
+    $ns.AddNamespace('uap', 'http://schemas.microsoft.com/appx/manifest/uap/windows10')
+    if ($packedManifest.SelectSingleNode('/m:Package/m:Properties/m:DisplayName', $ns).InnerText -cne 'Pico IDE' -or $packedManifest.SelectSingleNode('/m:Package/m:Applications/m:Application/uap:VisualElements', $ns).GetAttribute('DisplayName') -cne 'Pico IDE') { throw 'Store display name mismatch.' }
   } finally { $archive.Dispose() }
   Get-FileHash -Algorithm SHA256 -LiteralPath $package
   Write-Host 'Unsigned MSIX for Store submission only.'
