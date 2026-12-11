@@ -1,0 +1,90 @@
+name: Microsoft Store package
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/microsoft-store.yml'
+      - 'src-tauri/**'
+      - 'public/pico-logo.svg'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    env:
+      PICO_UPDATER_PUBLIC_KEY: ''
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install --global @tauri-apps/cli@^2 pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build
+      - run: tauri icon public/pico-logo.svg --output src-tauri/icons
+      - run: cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Build native executable without standalone updater
+        run: tauri build --no-bundle --target x86_64-pc-windows-msvc
+      - name: Package and validate MSIX
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stage = Join-Path $env:RUNNER_TEMP 'pico-msix'
+          $assets = Join-Path $stage 'Assets'
+          New-Item -ItemType Directory -Path $assets -Force | Out-Null
+          Copy-Item src-tauri/target/x86_64-pc-windows-msvc/release/pico-desktop.exe "$stage/Pico.exe"
+          foreach ($logo in @('StoreLogo.png','Square44x44Logo.png','Square150x150Logo.png')) {
+            Copy-Item "src-tauri/icons/$logo" $assets
+          }
+          $version = "1.0.$env:GITHUB_RUN_NUMBER.0"
+          if ($env:GITHUB_RUN_NUMBER -gt 65535) { throw 'MSIX version component overflow' }
+          @"
+          <?xml version="1.0" encoding="utf-8"?>
+          <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" IgnorableNamespaces="uap rescap">
+            <Identity Name="mztaq.PicoIDE" Publisher="CN=8939EE5B-628F-4A33-A663-2763E00520F5" Version="$version" ProcessorArchitecture="x64" />
+            <Properties>
+              <DisplayName>Pico IDE</DisplayName>
+              <PublisherDisplayName>mztaq</PublisherDisplayName>
+              <Logo>Assets\StoreLogo.png</Logo>
+            </Properties>
+            <Dependencies>
+              <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+            </Dependencies>
+            <Resources><Resource Language="en-us" /></Resources>
+            <Applications>
+              <Application Id="Pico" Executable="Pico.exe" EntryPoint="Windows.FullTrustApplication">
+                <uap:VisualElements DisplayName="Pico IDE" Description="Programming and computer science learning" BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
+              </Application>
+            </Applications>
+            <Capabilities>
+              <Capability Name="internetClient" />
+              <rescap:Capability Name="runFullTrust" />
+            </Capabilities>
+          </Package>
+          "@ | Set-Content "$stage/AppxManifest.xml" -Encoding utf8
+          $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $sdk) { throw 'MakeAppx not found' }
+          New-Item -ItemType Directory -Path store-artifact -Force | Out-Null
+          $package = "$PWD/store-artifact/PicoIDE_x64.msix"
+          & $sdk.FullName pack /d $stage /p $package /o
+          if ($LASTEXITCODE -ne 0) { throw 'MakeAppx packaging failed' }
+          $verify = Join-Path $env:RUNNER_TEMP 'pico-msix-verify'
+          & $sdk.FullName unpack /p $package /d $verify /o
+          if ($LASTEXITCODE -ne 0) { throw 'MakeAppx unpack failed' }
+          [xml]$manifest = Get-Content "$verify/AppxManifest.xml" -Raw
+          if ($manifest.Package.Identity.Name -cne 'mztaq.PicoIDE' -or $manifest.Package.Identity.Publisher -cne 'CN=8939EE5B-628F-4A33-A663-2763E00520F5' -or $manifest.Package.Properties.PublisherDisplayName -cne 'mztaq') { throw 'Store identity mismatch' }
+          if (-not (Test-Path "$verify/Pico.exe")) { throw 'Executable missing' }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pico-store-x64
+          path: store-artifact/*.msix
+          if-no-files-found: error
+          retention-days: 14
